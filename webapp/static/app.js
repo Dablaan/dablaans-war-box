@@ -29,6 +29,7 @@ let viewerColor = '#64748b';
 let wireframeOn = false;
 let autoRotateOn = false;
 let animFrameId = null;
+let loadRequestId = 0;
 
 function esc(str) {
   const d = document.createElement('div');
@@ -220,6 +221,19 @@ async function openModelModal(modelId) {
   ];
   document.getElementById('detailBadges').innerHTML = badges.join('');
 
+  const copyBtn = document.getElementById('copyPathBtn');
+  copyBtn.textContent = '📋 Copiar Ruta';
+  copyBtn.onclick = async () => {
+    const pathToCopy = m.abs_path || m.rel_path;
+    try {
+      await navigator.clipboard.writeText(pathToCopy);
+      copyBtn.textContent = '✅ Ruta copiada';
+      setTimeout(() => { copyBtn.textContent = '📋 Copiar Ruta'; }, 2000);
+    } catch {
+      copyBtn.textContent = '❌ No se pudo copiar';
+    }
+  };
+
   const openBtn = document.getElementById('openFolderBtn');
   openBtn.disabled = !state.meta?.local_library_online;
   openBtn.textContent = '📂 Abrir Carpeta en Windows';
@@ -309,11 +323,13 @@ function switchModalStage(mode) {
   document.getElementById('viewer3dControls').style.display = is3d ? 'flex' : 'none';
 
   if (!is3d) {
+    stopViewerLoop();
     document.getElementById('viewerFileName').textContent = state.currentModel?.name || 'Portada';
     return;
   }
 
   initViewerIfNeeded();
+  startViewerLoop();
   resizeViewer();
 
   if (!state.meta?.local_library_online) {
@@ -367,7 +383,35 @@ function initViewerIfNeeded() {
   scene.add(grid);
 
   window.addEventListener('resize', resizeViewer);
-  animateViewer();
+}
+
+function startViewerLoop() {
+  if (animFrameId !== null) return;
+  const tick = () => {
+    animFrameId = requestAnimationFrame(tick);
+    if (controls) {
+      controls.autoRotate = autoRotateOn;
+      controls.update();
+    }
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+    }
+  };
+  tick();
+}
+
+function stopViewerLoop() {
+  if (animFrameId !== null) {
+    cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+  }
+}
+
+function closeModelModal() {
+  loadRequestId++;
+  stopViewerLoop();
+  clearActiveMesh();
+  document.getElementById('modelModal').classList.add('hidden');
 }
 
 function resizeViewer() {
@@ -378,17 +422,6 @@ function resizeViewer() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
-}
-
-function animateViewer() {
-  animFrameId = requestAnimationFrame(animateViewer);
-  if (controls) {
-    controls.autoRotate = autoRotateOn;
-    controls.update();
-  }
-  if (renderer && scene && camera) {
-    renderer.render(scene, camera);
-  }
 }
 
 function clearActiveMesh() {
@@ -434,9 +467,11 @@ function fitCameraToObject(obj) {
 }
 
 async function load3DFile(relPath, fileName, ext) {
+  const reqId = ++loadRequestId;
   state.loaded3DPath = relPath;
   document.getElementById('viewerFileName').textContent = fileName;
   if (ext === '.obj') {
+    clearActiveMesh();
     setViewerOverlay('Vista previa directa disponible para .stl y .3mf (este archivo es .obj).');
     return;
   }
@@ -445,11 +480,15 @@ async function load3DFile(relPath, fileName, ext) {
 
   const url = `/api/file3d?path=${encodeURIComponent(relPath)}`;
   try {
+    let loadedObj = null;
     if (ext === '.stl') {
       const loader = new STLLoader();
       const geom = await loader.loadAsync(url);
+      if (reqId !== loadRequestId) {
+        geom.dispose();
+        return;
+      }
       geom.computeVertexNormals();
-      // STL Z-up to Three.js Y-up
       geom.rotateX(-Math.PI / 2);
       const mat = new THREE.MeshStandardMaterial({
         color: viewerColor,
@@ -457,12 +496,16 @@ async function load3DFile(relPath, fileName, ext) {
         metalness: 0.12,
         wireframe: wireframeOn,
       });
-      activeMesh = new THREE.Mesh(geom, mat);
-      scene.add(activeMesh);
-      fitCameraToObject(activeMesh);
+      loadedObj = new THREE.Mesh(geom, mat);
     } else if (ext === '.3mf') {
       const loader = new ThreeMFLoader();
       const group = await loader.loadAsync(url);
+      if (reqId !== loadRequestId) {
+        group.traverse((c) => {
+          if (c.geometry) c.geometry.dispose();
+        });
+        return;
+      }
       group.rotation.x = -Math.PI / 2;
       group.traverse((child) => {
         if (child.isMesh) {
@@ -474,13 +517,20 @@ async function load3DFile(relPath, fileName, ext) {
           });
         }
       });
-      activeMesh = group;
+      loadedObj = group;
+    }
+
+    if (loadedObj) {
+      clearActiveMesh();
+      activeMesh = loadedObj;
       scene.add(activeMesh);
       fitCameraToObject(activeMesh);
     }
     setViewerOverlay(null);
   } catch (err) {
-    setViewerOverlay(`No se pudo renderizar ${fileName}: ${err.message}`);
+    if (reqId === loadRequestId) {
+      setViewerOverlay(`No se pudo renderizar ${fileName}: ${err.message}`);
+    }
   }
 }
 
@@ -707,11 +757,9 @@ function bindEvents() {
   // Modal & 3D controls
   document.getElementById('modeCoverBtn').onclick = () => switchModalStage('cover');
   document.getElementById('mode3dBtn').onclick = () => switchModalStage('3d');
-  document.getElementById('closeModalBtn').onclick = () => {
-    document.getElementById('modelModal').classList.add('hidden');
-  };
+  document.getElementById('closeModalBtn').onclick = closeModelModal;
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.getElementById('modelModal').classList.add('hidden');
+    if (e.key === 'Escape') closeModelModal();
   });
 
   document.querySelectorAll('.swatch').forEach((sw) => {

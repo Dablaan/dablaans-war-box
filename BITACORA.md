@@ -38,7 +38,9 @@
 ### [2026-11-26] — Limpieza Bloque A en Disco + Mejoras al Vuelo en Webapp
 - **Webapp (`Dablaan's War Box`):**
   - Al abrir una ficha, muestra por defecto **la portada en grande en alta resolución** (`GET /api/cover-full/{id}`) con selector `🖼️ Portada` / `🧊 Visor 3D` en la barra superior.
-  - Reparado botón `📂 Abrir Carpeta en Windows` usando `os.startfile()` + confirmación visual en UI.
+  - Corregido bug de acumulación de mallas y rendimiento en el visor 3D (`loadRequestId`, `clearActiveMesh()` al cerrar modal, pausa de `requestAnimationFrame` cuando no está visible).
+  - Añadido botón `📋 Copiar Ruta` junto a `📂 Abrir Carpeta en Windows` (nota: `Abrir Carpeta` requiere arrancar la app desde la sesión de escritorio del usuario con `Iniciar_Webapp.bat`).
+  - Corregidas claves con guion bajo en `VARIANT_DIR_NAMES` (`28mm supported`, `32mm unsupported`, etc.), reduciendo tarjetas sueltas a `1.613` en Árbol Inteligente.
 - **Limpieza física en `D:\Biblioteca_3D` y Orynt3D:**
   - **Modelismo RC:** Eliminado `11_Otros_Creadores/Aviones_RC` del disco y `col_aviones` de `stlm-collections.db` (`61` colecciones activas).
   - **Fleshcraft Studio:** Eliminados 12 STLs de publicidad idénticos (`MD5 b9517e751b201611e3a4d1303dcc840c`, `406.284 B`) y corregido `Nooseward Fusiliers`.
