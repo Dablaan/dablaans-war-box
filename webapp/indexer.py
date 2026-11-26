@@ -35,7 +35,7 @@ VARIANT_DIR_NAMES = {
     "branches", "tree", "whole",
 }
 VARIANT_DIR_REGEX = re.compile(
-    r"^(kit\s*[0-9ivx]+|pose\s*[0-9]+|v[0-9]+|part\s*[0-9]+|set\s*[0-9]+)$",
+    r"^(kit\s*[0-9ivx]+|pose\s*[0-9]+|v[0-9]+|part\s*[0-9]+|set\s*[0-9]+|.*\((no saddle|no helmet)\).*|.*saddleless.*|standalone beast.*|alternate version.*|mounted warchief girroz)$",
     re.IGNORECASE,
 )
 

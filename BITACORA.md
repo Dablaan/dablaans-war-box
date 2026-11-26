@@ -23,9 +23,12 @@
 
 ---
 
-## 2. Reglas Operativas del Proyecto
+## 2. Reglas Operativas del Proyecto (Estándar Dablaan)
 
-1. **Seguridad 100% durante la transición:** Nunca tocar `D:\Biblioteca_3D`, `descargas/`, `cola_descargas.json` ni `stlm-models.cache` sin backup previo y validación explícita.
+1. **Estándar físico en `D:\Biblioteca_3D` (Explorador = Webapp):**
+   - Jerarquía limpia: `<Estudio>\<Colección>\<Unidad>` (1 carpeta = 1 modelo/unidad real).
+   - Dentro de cada unidad: variantes ordenadas (`Supported`, `Unsupported`, `FDM`, `Bases`, `Renders`) y portada `cover.jpg`/`cover.png` en raíz; **cero** carpetas `Pack`/`STL Boost`, **cero** STLs promocionales/QR, **cero** carpetas vacías, **cero** `_`/fechas/`- PlanetSTL` en nombres.
+2. **Seguridad 100% durante la transición:** Nunca tocar `D:\Biblioteca_3D`, `descargas/`, `cola_descargas.json` ni `stlm-models.cache` sin backup previo y validación explícita.
 2. **En el repaso de biblioteca:**
    - **Ajustes pequeños** (reglas de agrupación de carpetas, detección de portadas, pequeños retoques de UI): se aplican al vuelo y se registran aquí.
    - **Funcionalidades nuevas** (edición desde webapp, nuevas automatizaciones, etc.): se añaden al **Backlog (Sección 4)** para ejecutarlas cuando la vista del MVP esté casi perfecta.
@@ -76,7 +79,7 @@
 - [x] **Bloque A2:** `Avatars of War` (14 fichas limpias en disco, duplicado `Minotaur_Regiment` eliminado)
 - [x] **Bloque A3:** `Dragon Trappers Lodge` (26 fichas limpias, `Rainbow Serpent` y `Rattlesnake Hydra` unificados)
 - [x] **Bloque A4:** `Modelismo RC` (eliminado) & `Turnip28` (2 fichas con portada)
-- [ ] **Bloque B1:** `Artisan Guild`
+- [x] **Bloque B1:** `Artisan Guild` (32 fichas Smart = 32 Orynt, eliminadas 2 carpetas `Pack\` duplicadas con promos)
 - [ ] **Bloque B2:** `Titan Forge Miniatures`
 - [ ] **Bloque B3:** `Warhammer & Mordheim`
 - [ ] **Bloque B4:** `Crippled God Foundry` & `Monstrous Encounters`
