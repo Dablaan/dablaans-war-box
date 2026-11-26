@@ -1,0 +1,419 @@
+"""FastAPI backend for the 3D STL Library, Telegram Queue & NAS Monitor."""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+import config
+import indexer
+
+app = FastAPI(title="Dablaan's War Box — Biblioteca 3D, Cola Telegram & NAS", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount static assets and cached thumbnails
+config.STATIC_DIR.mkdir(parents=True, exist_ok=True)
+config.COVERS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(config.STATIC_DIR)), name="static")
+app.mount("/covers-cache", StaticFiles(directory=str(config.COVERS_CACHE_DIR)), name="covers-cache")
+
+_nas_cache: dict[str, Any] = {"ts": 0.0, "data": None}
+
+
+def get_db() -> sqlite3.Connection:
+    if not config.DB_PATH.is_file():
+        indexer.rebuild_index()
+    conn = sqlite3.connect(config.DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def safe_resolve_library_path(rel_path: str) -> Path:
+    if not config.LIBRARY_DIR.is_dir():
+        raise HTTPException(status_code=503, detail="Biblioteca local D:\\Biblioteca_3D no disponible")
+    lib_root = config.LIBRARY_DIR.resolve()
+    target = (lib_root / rel_path.lstrip("/\\")).resolve()
+    if target != lib_root and lib_root not in target.parents:
+        raise HTTPException(status_code=403, detail="Ruta fuera de la biblioteca permitida")
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Archivo o carpeta no encontrado")
+    return target
+
+
+@app.get("/", response_class=HTMLResponse)
+def serve_index() -> HTMLResponse:
+    index_file = config.STATIC_DIR / "index.html"
+    if not index_file.is_file():
+        return HTMLResponse("<h1>index.html no encontrado</h1>", status_code=404)
+    return HTMLResponse(index_file.read_text(encoding="utf-8"))
+
+
+@app.get("/api/meta")
+def get_meta() -> dict[str, Any]:
+    conn = get_db()
+    try:
+        meta_rows = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM meta")}
+
+        def facets_for(view_mode: str) -> dict[str, Any]:
+            creators = [
+                {"name": r["creator"], "count": r["cnt"]}
+                for r in conn.execute(
+                    "SELECT creator, COUNT(*) as cnt FROM models WHERE view_mode=? GROUP BY creator ORDER BY creator",
+                    (view_mode,),
+                )
+            ]
+            collections = [
+                {"id": r["collection_id"], "name": r["collection_name"] or r["collection_id"], "count": r["cnt"]}
+                for r in conn.execute(
+                    "SELECT collection_id, collection_name, COUNT(*) as cnt FROM models WHERE view_mode=? AND collection_name != '' GROUP BY collection_id, collection_name ORDER BY collection_name",
+                    (view_mode,),
+                )
+            ]
+            troop_types = [
+                {"name": r["troop_type"], "count": r["cnt"]}
+                for r in conn.execute(
+                    "SELECT troop_type, COUNT(*) as cnt FROM models WHERE view_mode=? GROUP BY troop_type ORDER BY cnt DESC",
+                    (view_mode,),
+                )
+            ]
+            stats = conn.execute(
+                """
+                SELECT COUNT(*) as total,
+                       COALESCE(SUM(stl_count), 0) as total_stls,
+                       COALESCE(SUM(total_size_mb), 0) as total_mb,
+                       COALESCE(SUM(CASE WHEN cover_thumb IS NULL THEN 1 ELSE 0 END), 0) as missing_covers,
+                       COALESCE(SUM(CASE WHEN cover_is_shared = 1 THEN 1 ELSE 0 END), 0) as shared_covers,
+                       COALESCE(SUM(has_3mf), 0) as with_3mf
+                FROM models WHERE view_mode=?
+                """,
+                (view_mode,),
+            ).fetchone()
+            return {
+                "creators": creators,
+                "collections": collections,
+                "troop_types": troop_types,
+                "stats": dict(stats) if stats else {},
+            }
+
+        return {
+            "meta": meta_rows,
+            "local_library_online": config.LIBRARY_DIR.is_dir(),
+            "views": {
+                "orynt": facets_for("orynt"),
+                "smart": facets_for("smart"),
+            },
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/api/models")
+def list_models(
+    view: str = Query("smart", pattern="^(orynt|smart)$"),
+    q: str = Query("", max_length=200),
+    creator: str = Query(""),
+    collection: str = Query(""),
+    support: str = Query(""),
+    troop_type: str = Query(""),
+    only_3mf: bool = Query(False),
+    cover_filter: str = Query("", pattern="^(|missing|shared)$"),
+    sort: str = Query("name", pattern="^(name|size|stls)$"),
+    limit: int = Query(120, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+) -> dict[str, Any]:
+    conn = get_db()
+    try:
+        where = ["view_mode = ?"]
+        params: list[Any] = [view]
+
+        if q.strip():
+            for token in q.strip().split():
+                like = f"%{token}%"
+                where.append("(name LIKE ? OR creator LIKE ? OR collection_name LIKE ? OR faction LIKE ? OR tags_json LIKE ? OR rel_path LIKE ?)")
+                params.extend([like, like, like, like, like, like])
+        if creator:
+            where.append("creator = ?")
+            params.append(creator)
+        if collection:
+            where.append("(collection_id = ? OR collection_name = ?)")
+            params.extend([collection, collection])
+        if support:
+            where.append("support_modes_json LIKE ?")
+            params.append(f'%"{support}"%')
+        if troop_type:
+            where.append("troop_type = ?")
+            params.append(troop_type)
+        if only_3mf:
+            where.append("has_3mf = 1")
+        if cover_filter == "missing":
+            where.append("cover_thumb IS NULL")
+        elif cover_filter == "shared":
+            where.append("cover_is_shared = 1")
+
+        where_sql = " AND ".join(where)
+        order_sql = {
+            "name": "creator ASC, name ASC",
+            "size": "total_size_mb DESC, name ASC",
+            "stls": "stl_count DESC, name ASC",
+        }[sort]
+
+        total = conn.execute(f"SELECT COUNT(*) FROM models WHERE {where_sql}", params).fetchone()[0]
+        rows = conn.execute(
+            f"""
+            SELECT id, view_mode, name, creator, collection_id, collection_name,
+                   faction, troop_type, rel_path, cover_thumb, cover_is_shared,
+                   tags_json, support_modes_json, has_3mf, stl_count, total_files, total_size_mb
+            FROM models
+            WHERE {where_sql}
+            ORDER BY {order_sql}
+            LIMIT ? OFFSET ?
+            """,
+            [*params, limit, offset],
+        ).fetchall()
+
+        items = []
+        for r in rows:
+            d = dict(r)
+            d["tags"] = json.loads(d.pop("tags_json"))
+            d["support_modes"] = json.loads(d.pop("support_modes_json"))
+            d["cover_url"] = f"/covers-cache/{d['cover_thumb']}" if d["cover_thumb"] else None
+            items.append(d)
+
+        return {"total": total, "items": items}
+    finally:
+        conn.close()
+
+
+@app.get("/api/models/{model_id:path}")
+def get_model_detail(model_id: str) -> dict[str, Any]:
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM models WHERE id = ?", (model_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Modelo no encontrado")
+        d = dict(row)
+        d["tags"] = json.loads(d.pop("tags_json"))
+        d["support_modes"] = json.loads(d.pop("support_modes_json"))
+        d["variants"] = json.loads(d.pop("variants_json"))
+        d["cover_url"] = f"/covers-cache/{d['cover_thumb']}" if d["cover_thumb"] else None
+        d["abs_path"] = str(config.LIBRARY_DIR / d["rel_path"]) if config.LIBRARY_DIR.is_dir() else None
+        return d
+    finally:
+        conn.close()
+
+
+@app.get("/api/file3d")
+def stream_3d_file(path: str = Query(...)) -> FileResponse:
+    target = safe_resolve_library_path(path)
+    if not target.is_file() or target.suffix.lower() not in config.MODEL_3D_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Solo se pueden servir archivos .stl, .3mf u .obj")
+    return FileResponse(str(target), filename=target.name)
+
+
+class OpenFolderRequest(BaseModel):
+    rel_path: str
+
+
+@app.post("/api/open-folder")
+def open_folder_in_explorer(req: OpenFolderRequest) -> dict[str, str]:
+    target = safe_resolve_library_path(req.rel_path)
+    folder = target if target.is_dir() else target.parent
+    subprocess.Popen(["explorer.exe", str(folder)])
+    return {"status": "opened", "path": str(folder)}
+
+
+@app.post("/api/reindex")
+async def trigger_reindex() -> dict[str, Any]:
+    return await asyncio.to_thread(indexer.rebuild_index)
+
+
+@app.get("/api/queue")
+def get_telegram_queue() -> dict[str, Any]:
+    items: list[dict[str, Any]] = []
+    if config.QUEUE_FILE.is_file():
+        try:
+            items = json.loads(config.QUEUE_FILE.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Error leyendo cola_descargas.json: {exc}")
+
+    # Inspect descargas/ read-only
+    downloaded_files: dict[str, dict[str, Any]] = {}
+    active_parts: list[dict[str, Any]] = []
+    suspicious_small: list[dict[str, Any]] = []
+
+    if config.DOWNLOADS_DIR.is_dir():
+        for entry in sorted(config.DOWNLOADS_DIR.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+            if not entry.is_file():
+                continue
+            sz_bytes = entry.stat().st_size
+            sz_mb = round(sz_bytes / (1024 * 1024), 2)
+            info = {
+                "name": entry.name,
+                "size_mb": sz_mb,
+                "mtime": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(entry.stat().st_mtime)),
+            }
+            if entry.name.lower().endswith(".part"):
+                active_parts.append(info)
+            else:
+                downloaded_files[entry.name.lower()] = info
+                if sz_bytes < 1024 * 1024 and entry.suffix.lower() in (".rar", ".zip", ".7z"):
+                    suspicious_small.append(info)
+
+    status_counts: dict[str, int] = {}
+    pending_mb = 0.0
+    completed_mb = 0.0
+    for it in items:
+        st = it.get("status", "DESCONOCIDO")
+        status_counts[st] = status_counts.get(st, 0) + 1
+        sz = float(it.get("size_mb") or 0)
+        if st == "PENDIENTE":
+            pending_mb += sz
+        elif st == "COMPLETADO":
+            completed_mb += sz
+
+        expected_name = (it.get("custom_filename") or it.get("filename") or "").lower()
+        it["in_downloads_dir"] = expected_name in downloaded_files if expected_name else False
+
+    return {
+        "total": len(items),
+        "status_counts": status_counts,
+        "pending_gb": round(pending_mb / 1024, 2),
+        "completed_gb": round(completed_mb / 1024, 2),
+        "active_parts": active_parts,
+        "suspicious_small_files": suspicious_small,
+        "downloads_count": len(downloaded_files),
+        "items": items,
+    }
+
+
+def _disk_info(path_str: str, label: str) -> dict[str, Any]:
+    p = Path(path_str)
+    if not p.exists():
+        return {"label": label, "path": path_str, "online": False}
+    try:
+        usage = shutil.disk_usage(p)
+        total_gb = round(usage.total / (1024 ** 3), 2)
+        free_gb = round(usage.free / (1024 ** 3), 2)
+        used_gb = round(usage.used / (1024 ** 3), 2)
+        pct = round((usage.used / usage.total) * 100, 1) if usage.total else 0.0
+        return {
+            "label": label,
+            "path": path_str,
+            "online": True,
+            "total_gb": total_gb,
+            "used_gb": used_gb,
+            "free_gb": free_gb,
+            "used_pct": pct,
+        }
+    except Exception as exc:
+        return {"label": label, "path": path_str, "online": False, "error": str(exc)}
+
+
+@app.get("/api/storage")
+def get_storage_status() -> dict[str, Any]:
+    disks = [
+        _disk_info("C:\\", "SSD Sistema y Descargas (C:)"),
+        _disk_info("D:\\", "Almacenamiento Biblioteca 3D (D:)"),
+        _disk_info("Z:\\", "Synology NAS Disco 2 (Z:)"),
+    ]
+
+    pending_nas: list[dict[str, Any]] = []
+    pending_nas_gb = 0.0
+    if config.NAS_PENDING_DIR.is_dir():
+        for root, _, files in os.walk(config.NAS_PENDING_DIR):
+            for f in files:
+                fp = Path(root) / f
+                try:
+                    sz = fp.stat().st_size
+                except OSError:
+                    sz = 0
+                pending_nas_gb += sz / (1024 ** 3)
+                pending_nas.append(
+                    {"name": fp.relative_to(config.NAS_PENDING_DIR).as_posix(), "size_mb": round(sz / (1024 * 1024), 2)}
+                )
+
+    now = time.time()
+    nas_folders: list[dict[str, Any]] = []
+    nas_online = config.NAS_BACKUP_DIR.is_dir()
+    if nas_online:
+        if _nas_cache["data"] and (now - _nas_cache["ts"] < 60):
+            nas_folders = _nas_cache["data"]
+        else:
+            try:
+                for sub in sorted(config.NAS_BACKUP_DIR.iterdir()):
+                    if not sub.is_dir():
+                        continue
+                    cnt = 0
+                    total_b = 0
+                    for r, _, fs in os.walk(sub):
+                        cnt += len(fs)
+                        for fn in fs:
+                            try:
+                                total_b += (Path(r) / fn).stat().st_size
+                            except OSError:
+                                pass
+                    nas_folders.append(
+                        {"name": sub.name, "file_count": cnt, "total_gb": round(total_b / (1024 ** 3), 2)}
+                    )
+                _nas_cache["ts"] = now
+                _nas_cache["data"] = nas_folders
+            except Exception:
+                pass
+    else:
+        # Fallback to latest NAS audit JSON if Z: is asleep/disconnected
+        for audit_file in config.NAS_AUDIT_FILES:
+            if audit_file.is_file():
+                try:
+                    raw = json.loads(audit_file.read_text(encoding="utf-8"))
+                    d2 = (
+                        raw.get("Disco_2_Backups_Comprimidos")
+                        or raw.get("Disco_2_Backups_RARS")
+                        or raw.get("backup_disco_2")
+                        or {}
+                    )
+                    for k, v in d2.items():
+                        if isinstance(v, dict):
+                            nas_folders.append(
+                                {
+                                    "name": k,
+                                    "file_count": v.get("count", 0),
+                                    "total_gb": v.get("total_gb", 0),
+                                    "from_cached_audit": True,
+                                }
+                            )
+                    break
+                except Exception:
+                    pass
+
+    return {
+        "disks": disks,
+        "nas_online": nas_online,
+        "nas_folders": nas_folders,
+        "pending_nas_count": len(pending_nas),
+        "pending_nas_gb": round(pending_nas_gb, 2),
+        "pending_nas_items": pending_nas[:100],
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

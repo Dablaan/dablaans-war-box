@@ -1,0 +1,81 @@
+# =====================================================================
+# Dablaan's War Box — .gitignore estricto (Cero secretos, cero binarios)
+# =====================================================================
+
+# 1. Secretos, sesiones y cachés de API
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+auth_state.json
+mmf_cache.json
+
+# 2. Entornos virtuales y compilados Python
+venv/
+webapp/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 3. Datos generados en runtime y backups locales
+webapp/data/
+backups_orynt3d/
+scratch/
+*.log
+*.tmp
+
+# 4. Directorios pesados de trabajo y modelos 3D
+Biblioteca_3D/
+descargas/
+Etsy/
+STL/
+
+# 5. Extensiones pesadas / archivos comprimidos / geometría 3D
+*.stl
+*.3mf
+*.obj
+*.blend
+*.blend1
+*.rar
+*.zip
+*.7z
+*.001
+*.002
+*.003
+*.004
+*.005
+*.006
+*.007
+*.z01
+*.z02
+*.z03
+*.z04
+*.z05
+*.part
+*.lys
+*.chitubox
+*.ctb
+*.pdf
+
+# 6. Archivos temporales y JSON/TXT/imágenes sueltas de la raíz
+/*.json
+/*.txt
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+!requirements.txt
+
+# 7. Protección temporal de scripts legacy en raíz con credenciales hardcodeadas
+#    Se irán retirando de esta lista conforme se sanee/migre a la nueva estructura.
+/*.py
+!fast_telethon_helper.py
+
+# 8. Sistema operativo / IDE
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/

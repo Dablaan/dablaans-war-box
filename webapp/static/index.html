@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dablaan's War Box — Biblioteca 3D, Cola Telegram & NAS</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three.module.js",
+        "three/addons/": "/static/vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">DW</div>
+        <div>
+          <div class="brand-title">Dablaan's War Box</div>
+          <div class="brand-sub" id="modeBadge">Solo-Lectura · Local</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="library">
+          <span>🗂️ Biblioteca 3D</span>
+          <span class="pill" id="navLibCount">—</span>
+        </button>
+        <button class="nav-btn" data-tab="queue">
+          <span>📥 Cola Telegram</span>
+          <span class="pill" id="navQueueCount">—</span>
+        </button>
+        <button class="nav-btn" data-tab="storage">
+          <span>💾 NAS & Discos</span>
+          <span class="pill" id="navNasState">—</span>
+        </button>
+      </nav>
+
+      <!-- Filters specific to Library -->
+      <div id="librarySidebarControls" class="sidebar-section">
+        <div class="section-label">Modo de Vista</div>
+        <div class="segmented" id="viewSwitch">
+          <button class="seg-btn active" data-view="smart" title="Agrupa variantes/kits y desdobla mega-packs">Árbol Inteligente</button>
+          <button class="seg-btn" data-view="orynt" title="Exactamente las fichas actuales de Orynt3D">Fichas Orynt3D</button>
+        </div>
+
+        <div class="section-label">Soporte (Bambu P2S)</div>
+        <div class="chip-group" id="supportChips">
+          <button class="chip active" data-support="">Todos</button>
+          <button class="chip" data-support="Supportless">Supportless</button>
+          <button class="chip" data-support="FDM">FDM</button>
+          <button class="chip" data-support="Unsupported">Unsupported</button>
+          <button class="chip" data-support="Presupported">Presupported</button>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="only3mfCheck" />
+          <span>Solo con archivos .3mf</span>
+        </label>
+
+        <div class="section-label">Diagnóstico Portadas</div>
+        <select id="coverFilterSelect" class="side-select">
+          <option value="">Todas las portadas</option>
+          <option value="missing">Sin portada en disco</option>
+          <option value="shared">Portada compartida / comodín</option>
+        </select>
+
+        <div class="section-label">Estudios / Creadores</div>
+        <div class="creator-list" id="creatorList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="reindexBtn" class="btn-secondary full-width">🔄 Reindexar Biblioteca</button>
+        <div id="indexedTimestamp" class="muted-small">Cargando...</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- TAB 1: LIBRARY -->
+      <section id="tab-library" class="tab-panel active">
+        <header class="topbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="search" placeholder="Buscar miniatura, estudio, facción, tag o carpeta..." />
+          </div>
+          <select id="collectionSelect" class="top-select">
+            <option value="">Todas las colecciones</option>
+          </select>
+          <select id="typeSelect" class="top-select">
+            <option value="">Todos los tipos</option>
+          </select>
+          <select id="sortSelect" class="top-select">
+            <option value="name">Orden: Nombre</option>
+            <option value="stls">Orden: Más STLs</option>
+            <option value="size">Orden: Mayor tamaño</option>
+          </select>
+        </header>
+
+        <div class="stats-strip" id="libraryStatsStrip"></div>
+        <div class="models-grid" id="modelsGrid"></div>
+        <div class="pagination-bar" id="paginationBar"></div>
+      </section>
+
+      <!-- TAB 2: TELEGRAM QUEUE -->
+      <section id="tab-queue" class="tab-panel">
+        <header class="topbar">
+          <h2 class="panel-title">Monitor de Cola Telegram (cola_descargas.json)</h2>
+          <div class="topbar-actions">
+            <label class="toggle-row inline">
+              <input type="checkbox" id="queueAutoRefresh" checked />
+              <span>Auto-refresco 10s</span>
+            </label>
+            <button id="refreshQueueBtn" class="btn-secondary">Actualizar</button>
+          </div>
+        </header>
+        <div class="kpi-grid" id="queueKpis"></div>
+        <div id="queueAlerts"></div>
+        <div class="filter-bar">
+          <div class="chip-group" id="queueStatusChips">
+            <button class="chip active" data-qstatus="">Todos</button>
+            <button class="chip" data-qstatus="PENDIENTE">Pendientes</button>
+            <button class="chip" data-qstatus="COMPLETADO">Completados</button>
+            <button class="chip" data-qstatus="ERROR">Errores</button>
+          </div>
+          <input id="queueSearchInput" type="search" class="queue-search" placeholder="Filtrar cola por título, canal o archivo..." />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Estado</th>
+                <th>Título</th>
+                <th>Categoría</th>
+                <th>Canal</th>
+                <th>Archivo</th>
+                <th>Tamaño</th>
+                <th>En descargas/</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: STORAGE & NAS -->
+      <section id="tab-storage" class="tab-panel">
+        <header class="topbar">
+          <h2 class="panel-title">Estado de Discos Locales & Synology NAS (Z:)</h2>
+          <button id="refreshStorageBtn" class="btn-secondary">Actualizar</button>
+        </header>
+        <div class="disk-grid" id="diskGrid"></div>
+        <div id="pendingNasBox"></div>
+        <h3 class="sub-heading">Carpetas de Backup en NAS (Z:\Backup_Impresiones_3D)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Carpeta en NAS</th>
+                <th>Archivos</th>
+                <th>Tamaño (GB)</th>
+                <th>Origen de Lectura</th>
+              </tr>
+            </thead>
+            <tbody id="nasTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODEL DETAIL & 3D VIEWER MODAL -->
+  <div id="modelModal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <button id="closeModalBtn" class="modal-close" title="Cerrar (Esc)">✕</button>
+      <div class="modal-body">
+        <!-- 3D Viewport -->
+        <div class="viewer-pane">
+          <div class="viewer-toolbar">
+            <div class="viewer-file-title" id="viewerFileName">Selecciona un archivo .stl o .3mf</div>
+            <div class="viewer-controls">
+              <button class="swatch active" data-color="#475569" title="Gris Resina" style="background:#64748b"></button>
+              <button class="swatch" data-color="#27272a" title="Bambu Charcoal" style="background:#27272a"></button>
+              <button class="swatch" data-color="#d4af37" title="Oro Miniatura" style="background:#d4af37"></button>
+              <button class="swatch" data-color="#cbd5e1" title="Blanco Mate" style="background:#e2e8f0"></button>
+              <button id="wireframeBtn" class="tool-btn">Malla</button>
+              <button id="autoRotateBtn" class="tool-btn">Auto-Girar</button>
+              <button id="resetCamBtn" class="tool-btn">Centrar</button>
+            </div>
+          </div>
+          <div id="viewerCanvasWrap" class="viewer-canvas-wrap">
+            <div id="viewerOverlay" class="viewer-overlay">Cargando modelo 3D...</div>
+          </div>
+        </div>
+
+        <!-- Details & Variants -->
+        <div class="detail-pane">
+          <div class="detail-header">
+            <img id="detailCover" class="detail-cover" src="" alt="" />
+            <div>
+              <div id="detailCreator" class="detail-creator"></div>
+              <h2 id="detailTitle" class="detail-title"></h2>
+              <div id="detailCollection" class="detail-collection"></div>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button id="openFolderBtn" class="btn-primary">📂 Abrir Carpeta en Windows</button>
+          </div>
+
+          <div class="detail-badges" id="detailBadges"></div>
+          <div class="detail-path" id="detailPath"></div>
+
+          <div class="variants-header">Archivos 3D y Variantes</div>
+          <div class="variants-list" id="variantsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

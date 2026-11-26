@@ -1,0 +1,86 @@
+# Bitácora del Proyecto — Dablaan's War Box (`e:\Impresiones 3D`)
+
+> **Propósito:** Registro vivo e histórico del proyecto para mantener trazabilidad completa de arquitectura, cambios, incidencias, backlog y estado actual entre sesiones. **Leer este archivo al iniciar cualquier nueva conversación.**
+
+---
+
+## 1. Estado Actual del Sistema (Snapshot)
+
+- **Nombre oficial del proyecto / Webapp:** **Dablaan's War Box**
+- **Hardware / Impresora objetivo:** Bambu Lab P2S (FDM) con **OrcaSlicer** -> prioridad a `.stl`, `.3mf`, variantes `Supportless`, `FDM`, `Unsupported`, y acceso directo a la carpeta en Windows Explorer.
+- **Estado de la Webapp (`webapp/`):**
+  - MVP en **modo solo-lectura** corriendo localmente en `http://127.0.0.1:8000` (arranque 1-clic con `Iniciar_Webapp.bat`).
+  - Entorno aislado en `webapp\.venv\` (FastAPI, Uvicorn, Pillow) sin interferir con `venv\` del agente de Telegram.
+  - Base de datos SQLite en `webapp\data\library.db` + miniaturas WebP cacheadas en `webapp\data\covers\` (arquitectura desacoplada lista para exportar en el futuro a una web privada sin los STLs).
+  - Módulos activos: **Biblioteca 3D** (vista dual *Árbol Inteligente* / *Fichas Orynt3D* + visor 3D Three.js `.stl`/`.3mf`), **Monitor de Cola Telegram** (`cola_descargas.json` + `descargas/`), **NAS & Discos** (`C:`, `D:`, `Z:` + fallback de auditoría).
+- **Estado de Orynt3D:**
+  - `C:\Users\David\tools\blindar_biblioteca_orynt3d.py` actualizado el 25/11/2026 a **modo incremental seguro** (guarda backup automático, exige `Orynt3D.exe` cerrado, respeta `_id`, `cover`, `name`, `notes`, `tags` y `collections`).
+  - Colección `col_fc_whispers` añadida a `stlm-collections.db` (`62` colecciones, `0` IDs faltantes sobre los `554` modelos).
+- **Estado de Descargas Pendientes de Procesar:**
+  - En `descargas/` hay ~60 archivos (~74,86 GB) en espera intencionada mientras completamos el repaso de la biblioteca (Paso 1) y la nueva estructura de ingesta (Paso 2).
+- **Seguridad y Git:**
+  - Repositorio Git local inicializado protegiendo `.env`, sesiones `.session`, binarios pesados y excluyendo los scripts legacy de la raíz sin sanear (`/*.py`, excepto `fast_telethon_helper.py` verificado limpio).
+
+---
+
+## 2. Reglas Operativas del Proyecto
+
+1. **Seguridad 100% durante la transición:** Nunca tocar `D:\Biblioteca_3D`, `descargas/`, `cola_descargas.json` ni `stlm-models.cache` sin backup previo y validación explícita.
+2. **En el repaso de biblioteca:**
+   - **Ajustes pequeños** (reglas de agrupación de carpetas, detección de portadas, pequeños retoques de UI): se aplican al vuelo y se registran aquí.
+   - **Funcionalidades nuevas** (edición desde webapp, nuevas automatizaciones, etc.): se añaden al **Backlog (Sección 4)** para ejecutarlas cuando la vista del MVP esté casi perfecta.
+3. **Cero secretos en Git:** Nunca añadir valores reales de `API_ID`, `API_HASH`, `PHONE`, `MMF_API_KEY` o archivos `.session`/`.env` al control de versiones.
+
+---
+
+## 3. Histórico Cronológico de Cambios (Changelog)
+
+### [2026-11-26] — Paso 0: Marca `Dablaan's War Box`, Bitácora, Git Seguro y Fix Bloque A4
+- Renombrado oficial de `STL Studio` a **Dablaan's War Box** en `webapp/server.py`, `webapp/static/index.html` y `Iniciar_Webapp.bat`.
+- Creada `BITACORA.md` y `.gitignore` estricto (excluyendo secretos, sesiones, entornos virtuales, cachés binarios y scripts legacy sin sanear).
+- Escaneo de seguridad previo al primer commit: detectados 50 scripts legacy en raíz con credenciales hardcodeadas (dejados fuera de tracking en `.gitignore` hasta su saneamiento en Fase 3).
+- **Fix Bloque A4 en `webapp/indexer.py`:**
+  - Añadidas `stl_3d_files` / `stl_files` a `VARIANT_DIR_NAMES`.
+  - Protegidos los aviones bajo `Aviones_RC` como fichas atómicas en Árbol Inteligente.
+  - Heredado `creator` desde `orynt_match` en Árbol Inteligente para que `Modelismo RC` y `Turnip28` aparezcan con su estudio propio en lugar de agruparse bajo `Otros Creadores`.
+
+### [2026-11-25] — Prototipo MVP `STL Studio` + Blindaje Incremental de Orynt3D
+- **Orynt3D (`C:\Users\David\tools\blindar_biblioteca_orynt3d.py`):**
+  - Implementado modo incremental respetuoso (`--reset` opcional, `--dry-run`), bloqueo si `Orynt3D.exe` está abierto, backups automáticos con timestamp en `C:\Users\David\tools\backups_orynt3d\` y escritura atómica `.tmp`.
+  - Añadida `col_fc_whispers` a `stlm-collections.db` (`62` colecciones, `554/554` modelos consistentes).
+- **Webapp MVP (`webapp/`):**
+  - Creado entorno aislado `webapp\.venv`, `config.py`, `indexer.py` (SQLite + thumbnails WebP), `server.py` (FastAPI) y frontend completo con Three.js (`STLLoader` + `3MFLoader` + `OrbitControls` offline en `static/vendor/`).
+  - Verificado en navegador (`http://127.0.0.1:8000`) con `554` fichas Orynt3D / `1.679` fichas Smart, visor 3D operativo, monitor de cola Telegram y estado de discos/NAS con fallback a auditoría guardada.
+
+### [2026-11-24] — Auditoría Técnica Completa del Ecosistema
+- Auditados subsistemas de descargas, búsqueda/catálogo (~27 scripts), integración Telegram, carpeta `Etsy/` (45,15 GB con ~9 GB de duplicados), testing y esquemas JSON. Documentado en `handover_descargas.md`, `handover_orynt3d.md`, `arquitectura_y_resolucion_orynt3d.md` y `registro_problemas_y_soluciones.md`.
+
+---
+
+## 4. Checklist de Repaso de Biblioteca (Bloques A → B → C)
+
+- [ ] **Bloque A1:** `Fleshcraft Studio` (15 fichas)
+- [ ] **Bloque A2:** `Avatars of War` (17 fichas, 1 sin portada)
+- [ ] **Bloque A3:** `Dragon Trappers Lodge` (32 fichas, 8 repetidas)
+- [x] **Bloque A4:** `Modelismo RC` & `Turnip28` (corregido en `indexer.py`, pendiente validación visual)
+- [ ] **Bloque B1:** `Artisan Guild`
+- [ ] **Bloque B2:** `Titan Forge Miniatures`
+- [ ] **Bloque B3:** `Warhammer & Mordheim`
+- [ ] **Bloque B4:** `Crippled God Foundry` & `Monstrous Encounters`
+- [ ] **Bloque B5:** `Lost Kingdom Miniatures`
+- [ ] **Bloque B6:** `Tired World Studio` (*Hexengarde*)
+- [ ] **Bloque C1:** `Vae Victis Miniatures`
+- [ ] **Bloque C2:** `Dungeon Classics` (*Phandalin*)
+- [ ] **Bloque C3:** `Highlands Miniatures` (122 sin portada → candidato nº 1 a `mmf_fetcher`)
+- [ ] **Bloque C4:** `Arbiter Miniatures` (KS01–KS07 + renders individuales)
+- [ ] **Bloque C5:** `One Page Rules`
+
+---
+
+## 5. Backlog de Funcionalidades Nuevas (Post-MVP Visual)
+
+1. **Edición directa desde la Webapp (Escritura v1):** Editar título, notas, tags y colección; seleccionar/subir portada o buscar render oficial vía MyMiniFactory (`mmf_fetcher`) con 1 clic; unir/dividir fichas.
+2. **Consolidación y seguridad de código (`3d-pipeline`):** Mover todas las claves (`Telegram API`, `MMF_API_KEY`, teléfono) a `.env`, crear `config/studios.yaml` único y sanear/archivar los ~80 scripts legacy.
+3. **Motor único de ingesta + Backup NAS:** Botón/servicio transaccional en SQLite (`READY_FOR_INGEST` → `7z` → `D:\Biblioteca_3D` → verificación MD5 en `Z:\` → limpieza segura de `descargas/`) para procesar las ~60 descargas acumuladas.
+4. **Limpieza de `Etsy/` y modelos propios (Blender):** Auditar y purgar duplicados (~45 GB) integrando renders/kits propios en el catálogo.
+5. **Exportador Web Privada (Cloud Read-Only):** Empaquetado ligero de `library.db` + `data/covers/` para desplegar en web privada externa sin STLs.
