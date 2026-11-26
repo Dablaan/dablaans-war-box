@@ -40,25 +40,30 @@ VARIANT_DIR_REGEX = re.compile(
 )
 
 CREATOR_NAMES = {
-    "00_Reglamentos_y_Manuales_PDF": "Reglamentos y Manuales",
-    "01_Tired_World_Studio": "Tired World Studio",
-    "02_Arbiter_Miniatures": "Arbiter Miniatures",
-    "03_One_Page_Rules": "One Page Rules",
-    "04_Titan_Forge_Miniatures": "Titan Forge Miniatures",
-    "05_Lost_Kingdom_Miniatures": "Lost Kingdom Miniatures",
-    "06_Highlands_Miniatures": "Highlands Miniatures",
-    "07_Vae_Victis_Miniatures": "Vae Victis Miniatures",
-    "08_Dragon_Trappers_Lodge": "Dragon Trappers Lodge",
-    "09_Artisan_Guild": "Artisan Guild",
-    "10_Warhammer_y_Mordheim": "Warhammer & Mordheim",
-    "11_Otros_Creadores": "Otros Creadores",
-    "12_Fleshcraft_Studio": "Fleshcraft Studio",
-    "13_Avatars_of_War": "Avatars of War",
-    "14_Monstrous_Encounters": "Monstrous Encounters",
-    "15_Dungeon_Classics_Phandalin": "Dungeon Classics",
-    "16_Duncan_Shadow": "Duncan Shadow",
-    "17_Crippled_God_Foundry": "Crippled God Foundry",
+    "reglamentos y manuales pdf": "Reglamentos y Manuales",
+    "tired world studio": "Tired World Studio",
+    "arbiter miniatures": "Arbiter Miniatures",
+    "one page rules": "One Page Rules",
+    "titan forge miniatures": "Titan Forge Miniatures",
+    "lost kingdom miniatures": "Lost Kingdom Miniatures",
+    "highlands miniatures": "Highlands Miniatures",
+    "vae victis miniatures": "Vae Victis Miniatures",
+    "dragon trappers lodge": "Dragon Trappers Lodge",
+    "artisan guild": "Artisan Guild",
+    "warhammer y mordheim": "Warhammer & Mordheim",
+    "otros creadores": "Otros Creadores",
+    "fleshcraft studio": "Fleshcraft Studio",
+    "avatars of war": "Avatars of War",
+    "monstrous encounters": "Monstrous Encounters",
+    "dungeon classics phandalin": "Dungeon Classics",
+    "duncan shadow": "Duncan Shadow",
+    "crippled god foundry": "Crippled God Foundry",
 }
+
+
+def resolve_creator_name(top_folder: str) -> str:
+    key = re.sub(r"^\d{2}_", "", top_folder).replace("_", " ").strip().lower()
+    return CREATOR_NAMES.get(key, clean_display_name(top_folder))
 
 
 def is_variant_dir(name: str) -> bool:
@@ -311,7 +316,7 @@ def index_orynt_view(
 
             attrs = {a.get("key"): a.get("value") for a in (userdata.get("attributes") or [])}
             top_folder = rel_path.split("/")[0]
-            creator = attrs.get("creator") or CREATOR_NAMES.get(top_folder, top_folder)
+            creator = attrs.get("creator") or resolve_creator_name(top_folder)
             faction = attrs.get("faction") or col_name or ""
             troop_type = attrs.get("type") or "Infantry"
 
@@ -431,6 +436,23 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
             units.append(folder)
             return
 
+        # Studios whose folder/unit structure matches Orynt3D's exact true-model depth
+        rel_parts = folder.relative_to(library_dir).parts
+        studio_key = re.sub(r"^\d{2}_", "", rel_parts[0]).replace("_", " ").strip().lower()
+        if studio_key == "warhammer y mordheim" and len(rel_parts) == 2:
+            units.append(folder)
+            return
+        if studio_key == "crippled god foundry" and len(rel_parts) == 3:
+            units.append(folder)
+            return
+        if studio_key == "monstrous encounters":
+            if len(rel_parts) == 2 and rel_parts[1].lower() == "orc warriors":
+                units.append(folder)
+                return
+            if len(rel_parts) == 3 and rel_parts[1].lower().startswith("starter army"):
+                units.append(folder)
+                return
+
         non_variant_children = [sd for sd in subdirs if not is_variant_dir(sd.name)]
         # Special wrapper case: a folder whose sole purpose is wrapping one inner folder with same/variant name
         if non_variant_children:
@@ -468,7 +490,7 @@ def index_smart_view(
         rel_path = folder.relative_to(config.LIBRARY_DIR).as_posix()
         parts = rel_path.split("/")
         top_folder = parts[0]
-        creator = CREATOR_NAMES.get(top_folder, clean_display_name(top_folder))
+        creator = resolve_creator_name(top_folder)
 
         # Inherit Orynt3D metadata if this folder or a parent exists in Orynt cache
         orynt_match = None

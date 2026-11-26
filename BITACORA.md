@@ -38,6 +38,12 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-26] — Carpetas Alfabéticas sin Números + Limpieza Bloque B3–B4
+- **Renombrado alfabético en `D:\Biblioteca_3D`:** Eliminados prefijos numéricos (`00_`..`17_`) en `12` carpetas raíz y migradas sus rutas en `stlm-models.cache` (`552/552` metadatos preservados). Quedaron `6` bloqueadas por ventanas/apps abiertas (`01_Tired_World_Studio`, `02_Arbiter_Miniatures`, `04_Titan_Forge_Miniatures`, `09_Artisan_Guild`, `12_Fleshcraft_Studio`, `13_Avatars_of_War`); `blindar_biblioteca_orynt3d.py`, `watcher_descargas_3d.py` e `indexer.py` ya soportan ambos formatos indistintamente.
+- **Warhammer & Mordheim (`Bloque B3`):** Eliminados `9` STLs duplicados MD5 y alineado Smart View con las `24` fichas de Orynt3D.
+- **Crippled God Foundry (`Bloque B4`):** Eliminados `31` STLs duplicados MD5 y alineado Smart View con las `10` fichas de Orynt3D.
+- **Monstrous Encounters (`Bloque B4`):** Limpiados sufijos `NS_32mm` / `32mm_PS` / `Jul-7-2025`, unificado `Mounted Wights` (`Supported` + `Unsupported`), eliminados `19` STLs duplicados MD5 y organizada la vista Smart en `18` fichas por unidad (1 por tropa).
+
 ### [2026-11-26] — Limpieza Bloque B2 (`Titan Forge`) y Borrado de `Etsy/` (~45 GB)
 - **Espacio recuperado (`Etsy/`):** Verificado 0 STLs faltantes frente a `D:\Biblioteca_3D\04_Titan_Forge_Miniatures` y respaldo en NAS (`05_TitanForge_Orcos_y_Goblins`); eliminada `e:\Impresiones 3D\Etsy` liberando ~45 GB en `C:`.
 - **Titan Forge (`Badlands_Orcs` y `RPG Mortal Enemies`):**
@@ -89,8 +95,8 @@
 - [x] **Bloque A4:** `Modelismo RC` (eliminado) & `Turnip28` (2 fichas con portada)
 - [x] **Bloque B1:** `Artisan Guild` (32 fichas Smart = 32 Orynt, eliminadas 2 carpetas `Pack\` duplicadas con promos)
 - [x] **Bloque B2:** `Titan Forge Miniatures` (duplicados `Grunts`, `Bases` y 199 STLs sueltos eliminados; nombres RPG limpios)
-- [ ] **Bloque B3:** `Warhammer & Mordheim`
-- [ ] **Bloque B4:** `Crippled God Foundry` & `Monstrous Encounters`
+- [x] **Bloque B3:** `Warhammer & Mordheim` (24 fichas Smart = 24 Orynt, 9 STLs duplicados eliminados)
+- [x] **Bloque B4:** `Crippled God Foundry` (10=10, 31 dups eliminados) & `Monstrous Encounters` (18 unidades limpias, 19 dups eliminados)
 - [ ] **Bloque B5:** `Lost Kingdom Miniatures`
 - [ ] **Bloque B6:** `Tired World Studio` (*Hexengarde*)
 - [ ] **Bloque C1:** `Vae Victis Miniatures`
