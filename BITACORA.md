@@ -38,6 +38,12 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-26] — Organización Bloque B5 (`Lost Kingdom`) y B6 (`Tired World Studio`) + Plan Seguro Orynt3D
+- **Tired World Studio (`Bloque B6`):** Eliminada carpeta duplicada `TWHX019 19 Latchkey Row` (idéntica a `19 Latchkey Row`) y añadida regla en `webapp/indexer.py` para agrupar por edificio en `Hexengarde/` (`58` fichas Smart = `58` edificios, `1.116` STLs, `0` sin portada).
+- **Lost Kingdom Miniatures (`Bloque B5`):** Invertidas las carpetas `Pre-supported`/`Supported` y `Unsupported` para unificar cada unidad (`Kingdom of Mercia`, `Warriors of the Dark Gods Vol 1` y `Vol 4`, `Undying Dynasties Vol 1` y `Bases and Assets`, `Cuetzpal Empire Remastered Vol 1` y `Vol 2`), aplanadas carpetas anidadas en `Magmhorin Realm`, eliminados guiones bajos/`05_KS_` y eliminado duplicado `Diorama exclusive` en `Cuetzpal KS Exclusives`. Resultado Smart: `143` fichas por unidad (`2.140` STLs, solo `5` sin portada en `December Release Magmhorin`, cuyos renders están en la carpeta padre).
+- **Reindexado y Orynt3D:** `blindar_biblioteca_orynt3d.py` (`577` modelos, `545` metadatos preservados) + `indexer.py` (`577` Orynt / `1.465` Smart en `17,35s`).
+- **Backlog:** Añadido punto 6 (**Unificación de vista única + Desinstalación segura de Orynt3D**).
+
 ### [2026-11-26] — Carpetas Alfabéticas sin Números + Limpieza Bloque B3–B4
 - **Renombrado alfabético en `D:\Biblioteca_3D`:** Eliminados prefijos numéricos (`00_`..`17_`) en `12` carpetas raíz y migradas sus rutas en `stlm-models.cache` (`552/552` metadatos preservados). Quedaron `6` bloqueadas por ventanas/apps abiertas (`01_Tired_World_Studio`, `02_Arbiter_Miniatures`, `04_Titan_Forge_Miniatures`, `09_Artisan_Guild`, `12_Fleshcraft_Studio`, `13_Avatars_of_War`); `blindar_biblioteca_orynt3d.py`, `watcher_descargas_3d.py` e `indexer.py` ya soportan ambos formatos indistintamente.
 - **Warhammer & Mordheim (`Bloque B3`):** Eliminados `9` STLs duplicados MD5 y alineado Smart View con las `24` fichas de Orynt3D.
@@ -114,3 +120,4 @@
 3. **Motor único de ingesta + Backup NAS:** Botón/servicio transaccional en SQLite (`READY_FOR_INGEST` → `7z` → `D:\Biblioteca_3D` → verificación MD5 en `Z:\` → limpieza segura de `descargas/`) para procesar las ~60 descargas acumuladas.
 4. **Limpieza de modelos propios (Blender) y deduplicación global de peanas (`Bases/`):** Auditar peanas idénticas repetidas entre distintos packs/estudios e integrar diseños propios de Blender (`STL/`) en el catálogo.
 5. **Exportador Web Privada (Cloud Read-Only):** Empaquetado ligero de `library.db` + `data/covers/` para desplegar en web privada externa sin STLs.
+6. **Unificación de vista única + Desinstalación segura de Orynt3D:** Cuando termine el repaso completo, dejar una sola vista oficial (**Árbol Inteligente / Estándar Dablaan**) y antes de desinstalar Orynt3D ejecutar un volcado/migración de seguridad (`cover.*`, tags, notas y colecciones desde `%AppData%\orynt3d\User Storage\` hacia `D:\Biblioteca_3D` / `library.db` + backup de `User Storage`) para no perder ningún metadato ni depender de `Orynt3D`.

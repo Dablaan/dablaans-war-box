@@ -445,6 +445,9 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
         if studio_key == "crippled god foundry" and len(rel_parts) == 3:
             units.append(folder)
             return
+        if studio_key == "tired world studio" and len(rel_parts) == 3:
+            units.append(folder)
+            return
         if studio_key == "monstrous encounters":
             if len(rel_parts) == 2 and rel_parts[1].lower() == "orc warriors":
                 units.append(folder)
