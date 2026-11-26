@@ -38,6 +38,14 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-26] — Limpieza Bloque B2 (`Titan Forge`) y Borrado de `Etsy/` (~45 GB)
+- **Espacio recuperado (`Etsy/`):** Verificado 0 STLs faltantes frente a `D:\Biblioteca_3D\04_Titan_Forge_Miniatures` y respaldo en NAS (`05_TitanForge_Orcos_y_Goblins`); eliminada `e:\Impresiones 3D\Etsy` liberando ~45 GB en `C:`.
+- **Titan Forge (`Badlands_Orcs` y `RPG Mortal Enemies`):**
+  - Eliminado duplicado `Badlands_Orcs\Grunts` (54 STLs repetidos 100% en `Orc Grunts`).
+  - Fusionado `Bases` + `Bases and Terrain` en una sola carpeta (32 únicos movidos, 74 duplicados eliminados).
+  - Eliminados **199 STLs sueltos en raíz** (`195` en `Badlands_Orcs` + `4` en `RPG Set 03`) ya existentes con idéntico MD5 en subcarpetas `28mm`/`32mm`/`Bases`.
+  - Limpiados nombres de carpetas RPG (`RPG Mortal Enemies - Set 03`, `Set 37 (Ankheg & Mephits)`, `Set 38`).
+
 ### [2026-11-26] — Limpieza Bloque A en Disco + Mejoras al Vuelo en Webapp
 - **Webapp (`Dablaan's War Box`):**
   - Al abrir una ficha, muestra por defecto **la portada en grande en alta resolución** (`GET /api/cover-full/{id}`) con selector `🖼️ Portada` / `🧊 Visor 3D` en la barra superior.
@@ -80,7 +88,7 @@
 - [x] **Bloque A3:** `Dragon Trappers Lodge` (26 fichas limpias, `Rainbow Serpent` y `Rattlesnake Hydra` unificados)
 - [x] **Bloque A4:** `Modelismo RC` (eliminado) & `Turnip28` (2 fichas con portada)
 - [x] **Bloque B1:** `Artisan Guild` (32 fichas Smart = 32 Orynt, eliminadas 2 carpetas `Pack\` duplicadas con promos)
-- [ ] **Bloque B2:** `Titan Forge Miniatures`
+- [x] **Bloque B2:** `Titan Forge Miniatures` (duplicados `Grunts`, `Bases` y 199 STLs sueltos eliminados; nombres RPG limpios)
 - [ ] **Bloque B3:** `Warhammer & Mordheim`
 - [ ] **Bloque B4:** `Crippled God Foundry` & `Monstrous Encounters`
 - [ ] **Bloque B5:** `Lost Kingdom Miniatures`
@@ -98,5 +106,5 @@
 1. **Edición directa desde la Webapp (Escritura v1):** Editar título, notas, tags y colección; seleccionar/subir portada o buscar render oficial vía MyMiniFactory (`mmf_fetcher`) con 1 clic; unir/dividir fichas.
 2. **Consolidación y seguridad de código (`3d-pipeline`):** Mover todas las claves (`Telegram API`, `MMF_API_KEY`, teléfono) a `.env`, crear `config/studios.yaml` único y sanear/archivar los ~80 scripts legacy.
 3. **Motor único de ingesta + Backup NAS:** Botón/servicio transaccional en SQLite (`READY_FOR_INGEST` → `7z` → `D:\Biblioteca_3D` → verificación MD5 en `Z:\` → limpieza segura de `descargas/`) para procesar las ~60 descargas acumuladas.
-4. **Limpieza de `Etsy/` y modelos propios (Blender):** Auditar y purgar duplicados (~45 GB) integrando renders/kits propios en el catálogo.
+4. **Limpieza de modelos propios (Blender) y deduplicación global de peanas (`Bases/`):** Auditar peanas idénticas repetidas entre distintos packs/estudios e integrar diseños propios de Blender (`STL/`) en el catálogo.
 5. **Exportador Web Privada (Cloud Read-Only):** Empaquetado ligero de `library.db` + `data/covers/` para desplegar en web privada externa sin STLs.
