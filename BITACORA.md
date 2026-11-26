@@ -35,6 +35,17 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-26] — Limpieza Bloque A en Disco + Mejoras al Vuelo en Webapp
+- **Webapp (`Dablaan's War Box`):**
+  - Al abrir una ficha, muestra por defecto **la portada en grande en alta resolución** (`GET /api/cover-full/{id}`) con selector `🖼️ Portada` / `🧊 Visor 3D` en la barra superior.
+  - Reparado botón `📂 Abrir Carpeta en Windows` usando `os.startfile()` + confirmación visual en UI.
+- **Limpieza física en `D:\Biblioteca_3D` y Orynt3D:**
+  - **Modelismo RC:** Eliminado `11_Otros_Creadores/Aviones_RC` del disco y `col_aviones` de `stlm-collections.db` (`61` colecciones activas).
+  - **Fleshcraft Studio:** Eliminados 12 STLs de publicidad idénticos (`MD5 b9517e751b201611e3a4d1303dcc840c`, `406.284 B`) y corregido `Nooseward Fusiliers`.
+  - **Dragon Trappers Lodge:** Plegados `Rainbow Serpent` y `Rattlesnake Hydra` en fichas únicas (`branches`, `tree`, `whole` añadidos a `VARIANT_DIR_NAMES`), y corregidos `Sir Studius` y `Giant Venemous Snakes`.
+  - **Avatars of War:** Limpiadas las carpetas en disco (eliminados `_`, fechas y `- PlanetSTL`), unificados `Beastman Warriors` y `Minotaurs Multipart` (`Supported` + `Unsupported`), eliminado el duplicado `Minotaur_Regiment` (conservando renders) y organizados `Skeletons - Batch 1/2/3`.
+  - **Turnip28:** Aplanado `Pets/Turnip28 - Pets` recuperando su portada.
+
 ### [2026-11-26] — Paso 0: Marca `Dablaan's War Box`, Bitácora, Git Seguro y Fix Bloque A4
 - Renombrado oficial de `STL Studio` a **Dablaan's War Box** en `webapp/server.py`, `webapp/static/index.html` y `Iniciar_Webapp.bat`.
 - Creada `BITACORA.md` y `.gitignore` estricto (excluyendo secretos, sesiones, entornos virtuales, cachés binarios y scripts legacy sin sanear).
@@ -59,10 +70,10 @@
 
 ## 4. Checklist de Repaso de Biblioteca (Bloques A → B → C)
 
-- [ ] **Bloque A1:** `Fleshcraft Studio` (15 fichas)
-- [ ] **Bloque A2:** `Avatars of War` (17 fichas, 1 sin portada)
-- [ ] **Bloque A3:** `Dragon Trappers Lodge` (32 fichas, 8 repetidas)
-- [x] **Bloque A4:** `Modelismo RC` & `Turnip28` (corregido en `indexer.py`, pendiente validación visual)
+- [x] **Bloque A1:** `Fleshcraft Studio` (15 fichas, 12 STLs de publicidad eliminados, nombre corregido)
+- [x] **Bloque A2:** `Avatars of War` (14 fichas limpias en disco, duplicado `Minotaur_Regiment` eliminado)
+- [x] **Bloque A3:** `Dragon Trappers Lodge` (26 fichas limpias, `Rainbow Serpent` y `Rattlesnake Hydra` unificados)
+- [x] **Bloque A4:** `Modelismo RC` (eliminado) & `Turnip28` (2 fichas con portada)
 - [ ] **Bloque B1:** `Artisan Guild`
 - [ ] **Bloque B2:** `Titan Forge Miniatures`
 - [ ] **Bloque B3:** `Warhammer & Mordheim`

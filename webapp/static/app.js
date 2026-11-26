@@ -222,12 +222,19 @@ async function openModelModal(modelId) {
 
   const openBtn = document.getElementById('openFolderBtn');
   openBtn.disabled = !state.meta?.local_library_online;
+  openBtn.textContent = '📂 Abrir Carpeta en Windows';
   openBtn.onclick = async () => {
-    await fetchJson('/api/open-folder', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rel_path: m.rel_path }),
-    });
+    try {
+      await fetchJson('/api/open-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rel_path: m.rel_path }),
+      });
+      openBtn.textContent = '✅ Carpeta abierta';
+      setTimeout(() => { openBtn.textContent = '📂 Abrir Carpeta en Windows'; }, 2000);
+    } catch (err) {
+      openBtn.textContent = `❌ Error: ${err.message}`;
+    }
   };
 
   // Render variant groups
@@ -238,7 +245,6 @@ async function openModelModal(modelId) {
       if (!firstAutoFile && (f.ext === '.stl' || f.ext === '.3mf')) {
         firstAutoFile = f;
       }
-      // Prefer unsupported/supportless/fdm or .3mf for Bambu P2S default preview
       if (
         f.ext === '.3mf' ||
         /supportless|fdm|unsupported/i.test(grp.group + ' ' + f.name)
@@ -265,25 +271,59 @@ async function openModelModal(modelId) {
     `;
   }).join('');
 
+  state.default3DFile = firstAutoFile;
+  state.loaded3DPath = null;
+
   varList.querySelectorAll('.file-btn').forEach((btn) => {
     btn.onclick = () => {
       varList.querySelectorAll('.file-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
+      switchModalStage('3d');
       load3DFile(btn.dataset.rel, btn.dataset.name, btn.dataset.ext);
     };
   });
 
+  // Big cover default
+  const bigCover = document.getElementById('viewerBigCover');
+  const emptyCover = document.getElementById('coverEmptyMsg');
+  if (m.cover_url) {
+    bigCover.src = `/api/cover-full/${encodeURIComponent(m.id)}`;
+    bigCover.classList.remove('hidden');
+    emptyCover.classList.add('hidden');
+  } else {
+    bigCover.removeAttribute('src');
+    bigCover.classList.add('hidden');
+    emptyCover.classList.remove('hidden');
+  }
+
   document.getElementById('modelModal').classList.remove('hidden');
+  switchModalStage('cover');
+}
+
+function switchModalStage(mode) {
+  const is3d = mode === '3d';
+  document.getElementById('modeCoverBtn').classList.toggle('active', !is3d);
+  document.getElementById('mode3dBtn').classList.toggle('active', is3d);
+  document.getElementById('coverStage').classList.toggle('hidden', is3d);
+  document.getElementById('viewerCanvasWrap').classList.toggle('hidden', !is3d);
+  document.getElementById('viewer3dControls').style.display = is3d ? 'flex' : 'none';
+
+  if (!is3d) {
+    document.getElementById('viewerFileName').textContent = state.currentModel?.name || 'Portada';
+    return;
+  }
+
   initViewerIfNeeded();
   resizeViewer();
 
   if (!state.meta?.local_library_online) {
-    setViewerOverlay('Biblioteca local D:\\ desconectada — Vista previa 3D no disponible en modo portátil.');
-  } else if (firstAutoFile) {
-    const firstBtn = varList.querySelector(`.file-btn[data-rel="${CSS.escape(firstAutoFile.rel_path)}"]`);
+    setViewerOverlay('Biblioteca local D:\\ desconectada — Vista previa 3D no disponible.');
+  } else if (!state.loaded3DPath && state.default3DFile) {
+    const f = state.default3DFile;
+    const firstBtn = document.querySelector(`#variantsList .file-btn[data-rel="${CSS.escape(f.rel_path)}"]`);
     if (firstBtn) firstBtn.classList.add('active');
-    load3DFile(firstAutoFile.rel_path, firstAutoFile.name, firstAutoFile.ext);
-  } else {
+    load3DFile(f.rel_path, f.name, f.ext);
+  } else if (!state.default3DFile) {
     setViewerOverlay('No se encontraron archivos .stl / .3mf en esta carpeta.');
   }
 }
@@ -394,6 +434,7 @@ function fitCameraToObject(obj) {
 }
 
 async function load3DFile(relPath, fileName, ext) {
+  state.loaded3DPath = relPath;
   document.getElementById('viewerFileName').textContent = fileName;
   if (ext === '.obj') {
     setViewerOverlay('Vista previa directa disponible para .stl y .3mf (este archivo es .obj).');
@@ -664,6 +705,8 @@ function bindEvents() {
   document.getElementById('refreshStorageBtn').onclick = loadStorage;
 
   // Modal & 3D controls
+  document.getElementById('modeCoverBtn').onclick = () => switchModalStage('cover');
+  document.getElementById('mode3dBtn').onclick = () => switchModalStage('3d');
   document.getElementById('closeModalBtn').onclick = () => {
     document.getElementById('modelModal').classList.add('hidden');
   };

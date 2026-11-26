@@ -32,6 +32,7 @@ VARIANT_DIR_NAMES = {
     "accessories", "props", "tails", "wings", "helmets", "shoulder pads", "shoulders",
     "core", "extras", "options", "alternative", "alt", "modular", "v1", "v2",
     "stl 3d files", "stl files", "stl_3d_files", "stl_files",
+    "branches", "tree", "whole",
 }
 VARIANT_DIR_REGEX = re.compile(
     r"^(kit\s*[0-9ivx]+|pose\s*[0-9]+|v[0-9]+|part\s*[0-9]+|set\s*[0-9]+)$",
@@ -501,10 +502,12 @@ def index_smart_view(
         if not col_name and len(parts) >= 2:
             col_name = clean_display_name(parts[1])
 
-        # Clean unit title; preserve campaign/sub-collection prefix if folded
+        # Clean unit title; avoid inheriting old Orynt3D truncated names (e.g. 'Filiers', 'Studi', 'Venemo')
         display_name = clean_display_name(folder.name)
         if orynt_match and orynt_match["rel_path"].lower() == rel_path.lower():
-            display_name = orynt_match["name"]
+            orynt_name = orynt_match["name"]
+            if orynt_name and len(orynt_name) >= len(display_name) - 1:
+                display_name = orynt_name
 
         variants, stl_count, total_files, total_mb, has_3mf = collect_folder_files(folder)
         if stl_count == 0:

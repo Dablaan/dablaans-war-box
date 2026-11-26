@@ -220,6 +220,29 @@ def get_model_detail(model_id: str) -> dict[str, Any]:
         conn.close()
 
 
+@app.get("/api/cover-full/{model_id:path}")
+def get_full_cover(model_id: str) -> FileResponse:
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT cover_rel_path, cover_thumb FROM models WHERE id = ?",
+            (model_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Modelo no encontrado")
+        if row["cover_rel_path"] and config.LIBRARY_DIR.is_dir():
+            target = safe_resolve_library_path(row["cover_rel_path"])
+            if target.is_file():
+                return FileResponse(str(target))
+        if row["cover_thumb"]:
+            thumb = config.COVERS_CACHE_DIR / row["cover_thumb"]
+            if thumb.is_file():
+                return FileResponse(str(thumb))
+        raise HTTPException(status_code=404, detail="Portada no disponible")
+    finally:
+        conn.close()
+
+
 @app.get("/api/file3d")
 def stream_3d_file(path: str = Query(...)) -> FileResponse:
     target = safe_resolve_library_path(path)
@@ -236,7 +259,10 @@ class OpenFolderRequest(BaseModel):
 def open_folder_in_explorer(req: OpenFolderRequest) -> dict[str, str]:
     target = safe_resolve_library_path(req.rel_path)
     folder = target if target.is_dir() else target.parent
-    subprocess.Popen(["explorer.exe", str(folder)])
+    try:
+        os.startfile(str(folder))
+    except Exception:
+        subprocess.Popen(["explorer.exe", str(folder)])
     return {"status": "opened", "path": str(folder)}
 
 

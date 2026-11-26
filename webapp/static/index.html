@@ -179,11 +179,15 @@
     <div class="modal-window">
       <button id="closeModalBtn" class="modal-close" title="Cerrar (Esc)">✕</button>
       <div class="modal-body">
-        <!-- 3D Viewport -->
+        <!-- Left Stage: Big Cover (default) / 3D Viewport -->
         <div class="viewer-pane">
           <div class="viewer-toolbar">
-            <div class="viewer-file-title" id="viewerFileName">Selecciona un archivo .stl o .3mf</div>
-            <div class="viewer-controls">
+            <div class="viewer-mode-tabs">
+              <button id="modeCoverBtn" class="tool-btn active">🖼️ Portada</button>
+              <button id="mode3dBtn" class="tool-btn">🧊 Visor 3D</button>
+              <span class="viewer-file-title" id="viewerFileName">Portada oficial</span>
+            </div>
+            <div class="viewer-controls" id="viewer3dControls" style="display:none;">
               <button class="swatch active" data-color="#475569" title="Gris Resina" style="background:#64748b"></button>
               <button class="swatch" data-color="#27272a" title="Bambu Charcoal" style="background:#27272a"></button>
               <button class="swatch" data-color="#d4af37" title="Oro Miniatura" style="background:#d4af37"></button>
@@ -193,7 +197,11 @@
               <button id="resetCamBtn" class="tool-btn">Centrar</button>
             </div>
           </div>
-          <div id="viewerCanvasWrap" class="viewer-canvas-wrap">
+          <div id="coverStage" class="cover-stage">
+            <img id="viewerBigCover" class="viewer-big-cover" src="" alt="" />
+            <div id="coverEmptyMsg" class="muted-small hidden">Sin portada disponible para este modelo.</div>
+          </div>
+          <div id="viewerCanvasWrap" class="viewer-canvas-wrap hidden">
             <div id="viewerOverlay" class="viewer-overlay">Cargando modelo 3D...</div>
           </div>
         </div>
