@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Dablaan's War Box — Catálogo Móvil</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚔️</span>
+        <div>
+          <h1>Dablaan's War Box</h1>
+          <p class="subtitle" id="metaSubtitle">Cargando catálogo...</p>
+        </div>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="Modo de vista">
+        <button class="view-btn active" id="btnViewSmart" data-view="1" type="button">Árbol</button>
+        <button class="view-btn" id="btnViewOrynt" data-view="0" type="button">Orynt3D</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="Buscar unidad, estudio, colección o tag..." autocomplete="off" />
+        <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
+      </div>
+      <button id="toggleFiltersBtn" class="filter-toggle-btn" type="button" aria-expanded="false">
+        ⚙️ Filtros
+      </button>
+    </div>
+
+    <div id="filtersPanel" class="filters-panel">
+      <div class="select-grid">
+        <select id="creatorSelect" aria-label="Filtrar por estudio">
+          <option value="">Todos los estudios</option>
+        </select>
+        <select id="collectionSelect" aria-label="Filtrar por colección">
+          <option value="">Todas las colecciones</option>
+        </select>
+        <select id="sortSelect" aria-label="Ordenar resultados">
+          <option value="name">Orden: A–Z</option>
+          <option value="stl_desc">Orden: Más STLs</option>
+          <option value="size_desc">Orden: Mayor tamaño</option>
+        </select>
+      </div>
+
+      <div class="chips-row" id="chipsRow">
+        <button class="chip" data-chip="Supportless" type="button">Supportless</button>
+        <button class="chip" data-chip="FDM" type="button">FDM</button>
+        <button class="chip" data-chip="Presupported" type="button">Presupported</button>
+        <button class="chip" data-chip="Unsupported" type="button">Unsupported</button>
+        <button class="chip" data-chip="3MF" type="button">.3MF</button>
+        <button class="chip" data-chip="HasCover" type="button">Con portada</button>
+        <button class="chip chip-reset hidden" id="resetFiltersBtn" type="button">Limpiar filtros</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="results-bar">
+      <span id="resultsCount">0 resultados</span>
+      <span id="generatedAt" class="generated-at"></span>
+    </div>
+
+    <section id="catalogGrid" class="catalog-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <p>No se encontraron modelos con esos filtros.</p>
+      <button id="emptyResetBtn" class="btn-secondary" type="button">Restablecer filtros</button>
+    </div>
+
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="loadMoreBtn" class="btn-secondary" type="button">Cargar más</button>
+    </div>
+  </main>
+
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-sheet">
+      <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Cerrar ficha">✕</button>
+      <div class="modal-cover-wrap">
+        <img id="modalCover" src="" alt="" class="modal-cover" />
+        <div id="modalNoCover" class="modal-no-cover hidden">Sin portada</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-creator" id="modalCreator"></div>
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <div id="modalBadges" class="modal-badges"></div>
+        <dl class="modal-meta">
+          <div><dt>Colección</dt><dd id="modalCollection">—</dd></div>
+          <div><dt>Facción</dt><dd id="modalFaction">—</dd></div>
+          <div><dt>Tipo</dt><dd id="modalTroop">—</dd></div>
+          <div><dt>Archivos STL</dt><dd id="modalStlCount">0</dd></div>
+          <div><dt>Tamaño</dt><dd id="modalSize">0 MB</dd></div>
+        </dl>
+        <div id="modalTagsWrap" class="modal-tags-wrap hidden">
+          <div class="tags-label">Etiquetas</div>
+          <div id="modalTags" class="modal-tags"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -38,6 +38,10 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-27] — Catálogo Web Móvil Estático (`docs/`) + Publicación GitHub Pages
+- Creado exportador seguro [export_mobile.py](file:///e:/Impresiones%203D/webapp/export_mobile.py) que genera `docs/data/catalog.json` (748,2 KB) y copia `679` miniaturas WebP a `docs/covers/` (`16,81 MB` totales), **100% libre de credenciales, rutas locales, STLs o renders pesados**.
+- Creada interfaz responsiva móvil (`docs/index.html`, `docs/styles.css`, `docs/app.js`) con búsqueda instantánea, cambio de vista (*Árbol* / *Orynt3D*), filtros plegables en móvil (Estudio, Colección, Supportless/FDM/Presupported/Unsupported/.3MF/Con portada) y ficha detalle.
+
 ### [2026-11-26] — Organización Bloque B5 (`Lost Kingdom`) y B6 (`Tired World Studio`) + Plan Seguro Orynt3D
 - **Tired World Studio (`Bloque B6`):** Eliminada carpeta duplicada `TWHX019 19 Latchkey Row` (idéntica a `19 Latchkey Row`) y añadida regla en `webapp/indexer.py` para agrupar por edificio en `Hexengarde/` (`58` fichas Smart = `58` edificios, `1.116` STLs, `0` sin portada).
 - **Lost Kingdom Miniatures (`Bloque B5`):** Invertidas las carpetas `Pre-supported`/`Supported` y `Unsupported` para unificar cada unidad (`Kingdom of Mercia`, `Warriors of the Dark Gods Vol 1` y `Vol 4`, `Undying Dynasties Vol 1` y `Bases and Assets`, `Cuetzpal Empire Remastered Vol 1` y `Vol 2`), aplanadas carpetas anidadas en `Magmhorin Realm`, eliminados guiones bajos/`05_KS_` y eliminado duplicado `Diorama exclusive` en `Cuetzpal KS Exclusives`. Resultado Smart: `143` fichas por unidad (`2.140` STLs, solo `5` sin portada en `December Release Magmhorin`, cuyos renders están en la carpeta padre).
