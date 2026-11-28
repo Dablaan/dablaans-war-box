@@ -372,7 +372,16 @@ def set_mmf_cover(req: SetMmfCoverRequest) -> dict[str, Any]:
         if not unit_dir.is_dir():
             raise HTTPException(status_code=404, detail="Carpeta de unidad no encontrada en disco")
 
-        http_req = urllib.request.Request(req.image_url, headers={"User-Agent": "Mozilla/5.0 DablaansWarBox/1.0"})
+        import urllib.parse
+        parts = urllib.parse.urlsplit(req.image_url)
+        safe_url = urllib.parse.urlunsplit((
+            parts.scheme,
+            parts.netloc,
+            urllib.parse.quote(urllib.parse.unquote(parts.path), safe="/:@!$&'()*+,;=-._~"),
+            parts.query,
+            parts.fragment,
+        ))
+        http_req = urllib.request.Request(safe_url, headers={"User-Agent": "Mozilla/5.0 DablaansWarBox/1.0"})
         with urllib.request.urlopen(http_req, timeout=15) as resp:
             raw = resp.read()
         if len(raw) < 1024:
