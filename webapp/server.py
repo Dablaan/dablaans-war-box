@@ -228,11 +228,22 @@ def get_model_detail(model_id: str) -> dict[str, Any]:
                             is_cover = 0 if (len(rel_from_unit.parts) == 1 and p.stem.lower() == "cover") else (1 if len(rel_from_unit.parts) == 1 else 2)
                             imgs.append((is_cover, str(rel_from_unit).lower(), p))
                     imgs.sort(key=lambda x: (x[0], x[1]))
-                    for _, _, p in imgs[:30]:
+                    import hashlib
+                    seen_img_hashes: set[str] = set()
+                    for _, _, p in imgs:
+                        try:
+                            ih = hashlib.md5(p.read_bytes()).hexdigest()
+                        except Exception:
+                            continue
+                        if ih in seen_img_hashes:
+                            continue
+                        seen_img_hashes.add(ih)
                         rel_lib = str(p.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
                         rel_unit = p.relative_to(unit_dir)
                         lbl = rel_unit.parent.name if len(rel_unit.parts) > 1 else p.stem
                         renders.append({"url": f"/api/image?path={quote(rel_lib)}", "label": lbl})
+                        if len(renders) >= 30:
+                            break
             except Exception:
                 pass
         d["renders"] = renders
