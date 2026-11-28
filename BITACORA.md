@@ -38,6 +38,9 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Alineación Bloque C3 (`Highlands Miniatures`) y C4 (`Arbiter Miniatures`)
+- Añadidas reglas en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py) para alinear **Árbol Inteligente** con el orden de **Orynt3D** en `Highlands Miniatures` (`54` fichas, `0` sin portada) y `Arbiter Miniatures` (`0` sin portada). Reindexado completo: `592` Orynt / `911` Smart en `15,17s`.
+
 ### [2026-11-29] — Galería de Renders Múltiples + Limpieza Bloque C1 (`Vae Victis`) y C2 (`Dungeon Classics`)
 - **Galería de renders en ficha (`webapp/`):** Añadido `/api/image` y `renders` en [server.py](file:///e:/Impresiones%203D/webapp/server.py) + tira de miniaturas en [index.html](file:///e:/Impresiones%203D/webapp/static/index.html), [styles.css](file:///e:/Impresiones%203D/webapp/static/styles.css) y [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) para ver renders individuales de subcarpetas (ej. `Bandit 1`, `Bandit 2`, `Bandit 3`) dentro de la misma ficha (corregido `escHtml` → `esc`).
 - **Buscador de portadas MyMiniFactory (`webapp/`):** Añadidos `GET /api/mmf/search` y `POST /api/mmf/set-cover` en [server.py](file:///e:/Impresiones%203D/webapp/server.py) + botón `🔍 Buscar en MMF` en el modal para buscar y guardar portadas oficiales directamente como `cover.jpg` en disco y actualizar `library.db` al instante.
@@ -117,8 +120,8 @@
 - [x] **Bloque B6:** `Tired World Studio` (*Hexengarde*, 58 edificios = 58 en Orynt3D, 0 sin portada)
 - [x] **Bloque C1:** `Vae Victis Miniatures` (373 STLs y 108 imágenes dup. eliminados; *pendiente completar portadas al final*)
 - [x] **Bloque C2:** `Dungeon Classics` (*Phandalin*, 41 unidades = 41 Orynt3D, `Bandits` normalizado y galería multi-render)
-- [ ] **Bloque C3:** `Highlands Miniatures` (122 sin portada → candidato nº 1 a `mmf_fetcher`)
-- [ ] **Bloque C4:** `Arbiter Miniatures` (KS01–KS07 + renders individuales)
+- [x] **Bloque C3:** `Highlands Miniatures` (54 fichas Smart = 54 Orynt, 0 sin portada)
+- [x] **Bloque C4:** `Arbiter Miniatures` (alineado con Orynt3D, 0 sin portada)
 - [ ] **Bloque C5:** `One Page Rules`
 
 ---

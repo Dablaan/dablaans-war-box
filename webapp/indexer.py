@@ -458,6 +458,22 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
             if len(rel_parts) == 3:
                 units.append(folder)
                 return
+        if studio_key == "highlands miniatures":
+            if rel_parts[1].lower() in {"dwarfs_sons_of_ymir", "sewer_vermin_mastery_2025_06"}:
+                if len(rel_parts) == 3:
+                    units.append(folder)
+                    return
+            elif len(rel_parts) == 2:
+                units.append(folder)
+                return
+        if studio_key == "arbiter miniatures":
+            if rel_parts[1].lower() == "monthly_releases":
+                if len(rel_parts) == 3:
+                    units.append(folder)
+                    return
+            elif len(rel_parts) == 2:
+                units.append(folder)
+                return
         if studio_key == "monstrous encounters":
             if len(rel_parts) == 2 and rel_parts[1].lower() == "orc warriors":
                 units.append(folder)
