@@ -321,7 +321,7 @@ async function openModelModal(modelId) {
       btn.type = 'button';
       btn.className = `cover-thumb-btn${idx === 0 ? ' active' : ''}`;
       btn.title = r.label || '';
-      btn.innerHTML = `<img src="${escHtml(r.url)}" alt="${escHtml(r.label || '')}" loading="lazy" /><span>${escHtml(r.label || `Render ${idx + 1}`)}</span>`;
+      btn.innerHTML = `<img src="${esc(r.url)}" alt="${esc(r.label || '')}" loading="lazy" /><span>${esc(r.label || `Render ${idx + 1}`)}</span>`;
       btn.onclick = () => {
         galleryEl.querySelectorAll('.cover-thumb-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
@@ -337,7 +337,79 @@ async function openModelModal(modelId) {
 
   document.getElementById('modelModal').classList.remove('hidden');
   switchModalStage('cover');
+
+  // Reset MMF search box
+  const mmfBox = document.getElementById('mmfSearchBox');
+  const mmfToggle = document.getElementById('mmfSearchToggleBtn');
+  const mmfQuery = document.getElementById('mmfQueryInput');
+  const mmfStatus = document.getElementById('mmfStatusMsg');
+  const mmfGrid = document.getElementById('mmfResultsGrid');
+  mmfBox.classList.add('hidden');
+  mmfStatus.textContent = '';
+  mmfGrid.innerHTML = '';
+  mmfQuery.value = m.name || '';
+  mmfToggle.onclick = () => {
+    const isHidden = mmfBox.classList.toggle('hidden');
+    if (!isHidden && mmfGrid.children.length === 0) {
+      runMmfSearch();
+    }
+  };
 }
+
+async function runMmfSearch() {
+  const m = state.currentModel;
+  if (!m) return;
+  const q = document.getElementById('mmfQueryInput').value.trim();
+  const status = document.getElementById('mmfStatusMsg');
+  const grid = document.getElementById('mmfResultsGrid');
+  if (q.length < 2) {
+    status.textContent = 'Escribe al menos 2 caracteres.';
+    return;
+  }
+  status.textContent = 'Buscando en MyMiniFactory...';
+  grid.innerHTML = '';
+  try {
+    const res = await fetchJson(`/api/mmf/search?q=${encodeURIComponent(q)}&creator=${encodeURIComponent(m.creator || '')}`);
+    const items = res.results || [];
+    if (items.length === 0) {
+      status.textContent = `Sin resultados para "${res.query}". Prueba acortando el nombre.`;
+      return;
+    }
+    status.textContent = `${items.length} resultados (haz clic en uno para guardarlo como portada):`;
+    for (const item of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mmf-item';
+      btn.innerHTML = `<img src="${esc(item.thumb_url)}" alt="${esc(item.name)}" loading="lazy" /><span>${esc(item.name)}</span>`;
+      btn.onclick = async () => {
+        status.textContent = 'Descargando y guardando portada...';
+        try {
+          const saved = await fetchJson('/api/mmf/set-cover', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model_id: m.id, image_url: item.image_url }),
+          });
+          document.getElementById('viewerBigCover').src = `/api/cover-full/${encodeURIComponent(m.id)}?t=${Date.now()}`;
+          document.getElementById('viewerBigCover').classList.remove('hidden');
+          document.getElementById('coverEmptyMsg').classList.add('hidden');
+          document.getElementById('detailCover').src = saved.cover_url + `?t=${Date.now()}`;
+          status.textContent = 'Portada guardada como cover.jpg en la carpeta.';
+          loadModels();
+        } catch (err) {
+          status.textContent = `Error guardando portada: ${err.message}`;
+        }
+      };
+      grid.appendChild(btn);
+    }
+  } catch (err) {
+    status.textContent = `Error: ${err.message}`;
+  }
+}
+
+document.getElementById('mmfRunSearchBtn').addEventListener('click', runMmfSearch);
+document.getElementById('mmfQueryInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') runMmfSearch();
+});
 
 function switchModalStage(mode) {
   const is3d = mode === '3d';

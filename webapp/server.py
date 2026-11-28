@@ -291,6 +291,121 @@ def stream_image_file(path: str = Query(...)) -> FileResponse:
     return FileResponse(str(target))
 
 
+def _get_mmf_api_key() -> str:
+    key = os.environ.get("MMF_API_KEY", "").strip()
+    if key:
+        return key
+    fetcher = Path(r"C:\Users\David\tools\mmf_fetcher.py")
+    if fetcher.is_file():
+        import re
+        m = re.search(r'API_KEY\s*=\s*"([^"]+)"', fetcher.read_text(encoding="utf-8", errors="ignore"))
+        if m:
+            return m.group(1)
+    return ""
+
+
+@app.get("/api/mmf/search")
+def search_mmf_covers(q: str = Query(..., min_length=2), creator: str = Query("")) -> dict[str, Any]:
+    import urllib.request
+    import urllib.parse
+    api_key = _get_mmf_api_key()
+    if not api_key:
+        raise HTTPException(status_code=500, detail="No se encontró MMF_API_KEY")
+
+    query = f"{creator} {q}".strip() if creator and creator not in ("Otros Creadores", "General") else q.strip()
+    url = "https://www.myminifactory.com/api/v2/search?q=" + urllib.parse.quote(query) + "&per_page=12"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "key": api_key,
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 DablaansWarBox/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Error consultando MyMiniFactory: {e}")
+
+    results = []
+    for item in data.get("items", []):
+        images = item.get("images") or []
+        if not images:
+            continue
+        primary = next((im for im in images if im.get("is_primary")), images[0])
+        large_url = (primary.get("large") or {}).get("url") or (primary.get("standard") or {}).get("url") or (primary.get("original") or {}).get("url")
+        thumb_url = (primary.get("tiny") or {}).get("url") or (primary.get("thumbnail") or {}).get("url") or large_url
+        if not large_url:
+            continue
+        designer_obj = item.get("designer") or {}
+        results.append({
+            "name": item.get("name") or "",
+            "designer": designer_obj.get("name") or designer_obj.get("username") or "",
+            "image_url": large_url,
+            "thumb_url": thumb_url,
+            "mmf_url": item.get("url") or "",
+        })
+    return {"query": query, "results": results}
+
+
+class SetMmfCoverRequest(BaseModel):
+    model_id: str
+    image_url: str
+
+
+@app.post("/api/mmf/set-cover")
+def set_mmf_cover(req: SetMmfCoverRequest) -> dict[str, Any]:
+    import hashlib
+    import urllib.request
+    from PIL import Image
+
+    if not config.LIBRARY_DIR.is_dir():
+        raise HTTPException(status_code=400, detail="Biblioteca en D: no conectada")
+
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT id, rel_path FROM models WHERE id = ?", (req.model_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Modelo no encontrado")
+        unit_dir = safe_resolve_library_path(row["rel_path"])
+        if not unit_dir.is_dir():
+            raise HTTPException(status_code=404, detail="Carpeta de unidad no encontrada en disco")
+
+        http_req = urllib.request.Request(req.image_url, headers={"User-Agent": "Mozilla/5.0 DablaansWarBox/1.0"})
+        with urllib.request.urlopen(http_req, timeout=15) as resp:
+            raw = resp.read()
+        if len(raw) < 1024:
+            raise HTTPException(status_code=400, detail="Imagen descargada inválida")
+
+        cover_path = unit_dir / "cover.jpg"
+        from io import BytesIO
+        with Image.open(BytesIO(raw)) as im:
+            rgb = im.convert("RGB")
+            rgb.save(cover_path, "JPEG", quality=92)
+            # Generate cached WebP thumb
+            img_hash = hashlib.md5(cover_path.read_bytes()).hexdigest()
+            thumb_name = f"{img_hash}.webp"
+            thumb_path = config.COVERS_CACHE_DIR / thumb_name
+            rgb_thumb = rgb.copy()
+            rgb_thumb.thumbnail((420, 420), Image.Resampling.LANCZOS)
+            rgb_thumb.save(thumb_path, "WEBP", quality=84)
+
+        rel_cover = str(cover_path.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
+        conn.execute(
+            "UPDATE models SET cover_rel_path = ?, cover_thumb = ?, cover_hash = ?, cover_is_shared = 0 WHERE id = ?",
+            (rel_cover, thumb_name, img_hash, req.model_id),
+        )
+        conn.commit()
+        return {
+            "status": "ok",
+            "cover_url": f"/covers-cache/{thumb_name}",
+            "cover_rel_path": rel_cover,
+        }
+    finally:
+        conn.close()
+
+
 class OpenFolderRequest(BaseModel):
     rel_path: str
 

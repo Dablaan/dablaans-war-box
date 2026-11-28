@@ -221,6 +221,16 @@
           <div class="detail-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="openFolderBtn" class="btn-primary">📂 Abrir Carpeta en Windows</button>
             <button id="copyPathBtn" class="btn-secondary">📋 Copiar Ruta</button>
+            <button id="mmfSearchToggleBtn" class="btn-secondary">🔍 Buscar en MMF</button>
+          </div>
+
+          <div id="mmfSearchBox" class="mmf-box hidden">
+            <div class="mmf-search-bar">
+              <input id="mmfQueryInput" type="text" placeholder="Buscar en MyMiniFactory..." />
+              <button id="mmfRunSearchBtn" class="btn-primary" type="button">Buscar</button>
+            </div>
+            <div id="mmfStatusMsg" class="muted-small"></div>
+            <div id="mmfResultsGrid" class="mmf-results-grid"></div>
           </div>
 
           <div class="detail-badges" id="detailBadges"></div>
