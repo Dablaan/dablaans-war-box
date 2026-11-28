@@ -355,11 +355,46 @@ async function openModelModal(modelId) {
   mmfStatus.textContent = '';
   mmfGrid.innerHTML = '';
   mmfQuery.value = m.name || '';
+  state.mmfMode = 'replace';
+
   mmfToggle.onclick = () => {
+    state.mmfMode = 'replace';
     const isHidden = mmfBox.classList.toggle('hidden');
     updateMmfTargetHint();
     if (!isHidden && mmfGrid.children.length === 0) {
       runMmfSearch();
+    }
+  };
+
+  document.getElementById('addExtraImgBtn').onclick = () => {
+    state.mmfMode = 'add';
+    mmfBox.classList.remove('hidden');
+    mmfStatus.textContent = 'Destino seleccionado: ➕ Añadir como foto nueva (Renders/)';
+    if (mmfGrid.children.length === 0) {
+      runMmfSearch();
+    } else {
+      // Refresh click labels for add mode
+      runMmfSearch();
+    }
+  };
+
+  const delBtn = document.getElementById('deleteImgBtn');
+  delBtn.classList.toggle('hidden', !state.selectedRender);
+  delBtn.onclick = async () => {
+    if (!state.selectedRender || !state.selectedRender.rel_path) return;
+    delBtn.disabled = true;
+    try {
+      const res = await fetchJson('/api/images/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model_id: m.id, rel_path: state.selectedRender.rel_path }),
+      });
+      await openModelModal(m.id);
+      if (res.cleared_main) loadModels();
+    } catch (err) {
+      alert(`Error eliminando imagen: ${err.message}`);
+    } finally {
+      delBtn.disabled = false;
     }
   };
 }
@@ -368,7 +403,9 @@ function updateMmfTargetHint() {
   const status = document.getElementById('mmfStatusMsg');
   const target = state.selectedRender;
   if (!status || document.getElementById('mmfResultsGrid').children.length > 0) return;
-  if (target && target.label && target.label.toLowerCase() !== 'cover') {
+  if (state.mmfMode === 'add') {
+    status.textContent = 'Destino seleccionado: ➕ Añadir como foto nueva (Renders/)';
+  } else if (target && target.label && target.label.toLowerCase() !== 'cover') {
     status.textContent = `Destino seleccionado: slot "${target.label}"`;
   } else {
     status.textContent = 'Destino seleccionado: Portada principal (cover.jpg)';
@@ -395,7 +432,8 @@ async function runMmfSearch() {
       return;
     }
     const target = state.selectedRender;
-    const slotLabel = (target && target.label) ? target.label : 'cover.jpg';
+    const isAdd = state.mmfMode === 'add';
+    const slotLabel = isAdd ? '➕ Nueva foto (Renders/)' : ((target && target.label) ? target.label : 'cover.jpg');
     status.textContent = `${items.length} resultados (clic para guardar en "${slotLabel}"):`;
     for (const item of items) {
       const btn = document.createElement('button');
@@ -411,28 +449,12 @@ async function runMmfSearch() {
             body: JSON.stringify({
               model_id: m.id,
               image_url: item.image_url,
-              target_rel_path: target ? target.rel_path : null,
+              target_rel_path: (!isAdd && target) ? target.rel_path : null,
+              mode: isAdd ? 'add' : 'replace',
             }),
           });
-          const t = Date.now();
-          if (saved.is_main_cover) {
-            document.getElementById('viewerBigCover').src = `/api/cover-full/${encodeURIComponent(m.id)}?t=${t}`;
-            document.getElementById('detailCover').src = `${saved.cover_url}?t=${t}`;
-            if (state.selectedThumbBtn) {
-              const imgEl = state.selectedThumbBtn.querySelector('img');
-              if (imgEl && target) imgEl.src = `${target.url}&t=${t}`;
-            }
-            loadModels();
-          } else {
-            document.getElementById('viewerBigCover').src = `${saved.image_url}&t=${t}`;
-            if (state.selectedThumbBtn) {
-              const imgEl = state.selectedThumbBtn.querySelector('img');
-              if (imgEl) imgEl.src = `${saved.image_url}&t=${t}`;
-            }
-          }
-          document.getElementById('viewerBigCover').classList.remove('hidden');
-          document.getElementById('coverEmptyMsg').classList.add('hidden');
-          status.textContent = `Guardado en "${slotLabel}".`;
+          await openModelModal(m.id);
+          if (saved.is_main_cover) loadModels();
         } catch (err) {
           status.textContent = `Error guardando portada: ${err.message}`;
         }

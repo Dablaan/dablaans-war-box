@@ -353,6 +353,40 @@ class SetMmfCoverRequest(BaseModel):
     model_id: str
     image_url: str
     target_rel_path: str | None = None
+    mode: str = "replace"  # "replace" | "add"
+
+
+class DeleteImageRequest(BaseModel):
+    model_id: str
+    rel_path: str
+
+
+@app.post("/api/images/delete")
+def delete_unit_image(req: DeleteImageRequest) -> dict[str, Any]:
+    if not config.LIBRARY_DIR.is_dir():
+        raise HTTPException(status_code=400, detail="Biblioteca en D: no conectada")
+    target_path = safe_resolve_library_path(req.rel_path)
+    if not target_path.is_file() or target_path.suffix.lower() not in config.IMAGE_EXTENSIONS:
+        raise HTTPException(status_code=404, detail="Imagen no encontrada")
+
+    target_path.unlink()
+
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT id, rel_path, cover_rel_path FROM models WHERE id = ?", (req.model_id,)).fetchone()
+        cleared_main = False
+        if row and row["cover_rel_path"]:
+            cur_cover = safe_resolve_library_path(row["cover_rel_path"])
+            if cur_cover.resolve() == target_path.resolve() or not cur_cover.exists():
+                conn.execute(
+                    "UPDATE models SET cover_rel_path = NULL, cover_thumb = NULL, cover_hash = NULL, cover_is_shared = 0 WHERE id = ?",
+                    (req.model_id,),
+                )
+                conn.commit()
+                cleared_main = True
+        return {"status": "ok", "cleared_main": cleared_main}
+    finally:
+        conn.close()
 
 
 @app.post("/api/mmf/set-cover")
@@ -390,7 +424,15 @@ def set_mmf_cover(req: SetMmfCoverRequest) -> dict[str, Any]:
             raise HTTPException(status_code=400, detail="Imagen descargada inválida")
 
         is_main_cover = True
-        if req.target_rel_path:
+        if req.mode == "add":
+            import time
+            renders_dir = unit_dir / "Renders"
+            renders_dir.mkdir(exist_ok=True)
+            save_path = renders_dir / f"render_{int(time.time() * 1000)}.jpg"
+            is_main_cover = not (unit_dir / "cover.jpg").exists() and not (unit_dir / "cover.png").exists()
+            if is_main_cover:
+                save_path = unit_dir / "cover.jpg"
+        elif req.target_rel_path:
             target_path = safe_resolve_library_path(req.target_rel_path)
             if not target_path.parent.is_dir():
                 raise HTTPException(status_code=404, detail="Carpeta destino no encontrada")
