@@ -303,9 +303,12 @@ async function openModelModal(modelId) {
   const galleryEl = document.getElementById('coverGallery');
   galleryEl.innerHTML = '';
   const renders = Array.isArray(m.renders) ? m.renders : [];
+  const bust = Date.now();
+  state.selectedRender = renders.length > 0 ? renders[0] : null;
+  state.selectedThumbBtn = null;
 
   if (m.cover_url || renders.length > 0) {
-    bigCover.src = m.cover_url ? `/api/cover-full/${encodeURIComponent(m.id)}` : renders[0].url;
+    bigCover.src = m.cover_url ? `/api/cover-full/${encodeURIComponent(m.id)}?t=${bust}` : `${renders[0].url}&t=${bust}`;
     bigCover.classList.remove('hidden');
     emptyCover.classList.add('hidden');
   } else {
@@ -321,13 +324,17 @@ async function openModelModal(modelId) {
       btn.type = 'button';
       btn.className = `cover-thumb-btn${idx === 0 ? ' active' : ''}`;
       btn.title = r.label || '';
-      btn.innerHTML = `<img src="${esc(r.url)}" alt="${esc(r.label || '')}" loading="lazy" /><span>${esc(r.label || `Render ${idx + 1}`)}</span>`;
+      btn.innerHTML = `<img src="${esc(r.url)}&t=${bust}" alt="${esc(r.label || '')}" loading="lazy" /><span>${esc(r.label || `Render ${idx + 1}`)}</span>`;
+      if (idx === 0) state.selectedThumbBtn = btn;
       btn.onclick = () => {
         galleryEl.querySelectorAll('.cover-thumb-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        bigCover.src = r.url;
+        state.selectedRender = r;
+        state.selectedThumbBtn = btn;
+        bigCover.src = `${r.url}&t=${Date.now()}`;
         bigCover.classList.remove('hidden');
         emptyCover.classList.add('hidden');
+        updateMmfTargetHint();
       };
       galleryEl.appendChild(btn);
     });
@@ -350,10 +357,22 @@ async function openModelModal(modelId) {
   mmfQuery.value = m.name || '';
   mmfToggle.onclick = () => {
     const isHidden = mmfBox.classList.toggle('hidden');
+    updateMmfTargetHint();
     if (!isHidden && mmfGrid.children.length === 0) {
       runMmfSearch();
     }
   };
+}
+
+function updateMmfTargetHint() {
+  const status = document.getElementById('mmfStatusMsg');
+  const target = state.selectedRender;
+  if (!status || document.getElementById('mmfResultsGrid').children.length > 0) return;
+  if (target && target.label && target.label.toLowerCase() !== 'cover') {
+    status.textContent = `Destino seleccionado: slot "${target.label}"`;
+  } else {
+    status.textContent = 'Destino seleccionado: Portada principal (cover.jpg)';
+  }
 }
 
 async function runMmfSearch() {
@@ -375,26 +394,45 @@ async function runMmfSearch() {
       status.textContent = `Sin resultados para "${res.query}". Prueba acortando el nombre.`;
       return;
     }
-    status.textContent = `${items.length} resultados (haz clic en uno para guardarlo como portada):`;
+    const target = state.selectedRender;
+    const slotLabel = (target && target.label) ? target.label : 'cover.jpg';
+    status.textContent = `${items.length} resultados (clic para guardar en "${slotLabel}"):`;
     for (const item of items) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mmf-item';
       btn.innerHTML = `<img src="${esc(item.thumb_url)}" alt="${esc(item.name)}" loading="lazy" /><span>${esc(item.name)}</span>`;
       btn.onclick = async () => {
-        status.textContent = 'Descargando y guardando portada...';
+        status.textContent = `Guardando en "${slotLabel}"...`;
         try {
           const saved = await fetchJson('/api/mmf/set-cover', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model_id: m.id, image_url: item.image_url }),
+            body: JSON.stringify({
+              model_id: m.id,
+              image_url: item.image_url,
+              target_rel_path: target ? target.rel_path : null,
+            }),
           });
-          document.getElementById('viewerBigCover').src = `/api/cover-full/${encodeURIComponent(m.id)}?t=${Date.now()}`;
+          const t = Date.now();
+          if (saved.is_main_cover) {
+            document.getElementById('viewerBigCover').src = `/api/cover-full/${encodeURIComponent(m.id)}?t=${t}`;
+            document.getElementById('detailCover').src = `${saved.cover_url}?t=${t}`;
+            if (state.selectedThumbBtn) {
+              const imgEl = state.selectedThumbBtn.querySelector('img');
+              if (imgEl && target) imgEl.src = `${target.url}&t=${t}`;
+            }
+            loadModels();
+          } else {
+            document.getElementById('viewerBigCover').src = `${saved.image_url}&t=${t}`;
+            if (state.selectedThumbBtn) {
+              const imgEl = state.selectedThumbBtn.querySelector('img');
+              if (imgEl) imgEl.src = `${saved.image_url}&t=${t}`;
+            }
+          }
           document.getElementById('viewerBigCover').classList.remove('hidden');
           document.getElementById('coverEmptyMsg').classList.add('hidden');
-          document.getElementById('detailCover').src = saved.cover_url + `?t=${Date.now()}`;
-          status.textContent = 'Portada guardada como cover.jpg en la carpeta.';
-          loadModels();
+          status.textContent = `Guardado en "${slotLabel}".`;
         } catch (err) {
           status.textContent = `Error guardando portada: ${err.message}`;
         }

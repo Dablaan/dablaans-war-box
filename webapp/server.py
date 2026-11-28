@@ -241,7 +241,7 @@ def get_model_detail(model_id: str) -> dict[str, Any]:
                         rel_lib = str(p.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
                         rel_unit = p.relative_to(unit_dir)
                         lbl = rel_unit.parent.name if len(rel_unit.parts) > 1 else p.stem
-                        renders.append({"url": f"/api/image?path={quote(rel_lib)}", "label": lbl})
+                        renders.append({"url": f"/api/image?path={quote(rel_lib)}", "rel_path": rel_lib, "label": lbl})
                         if len(renders) >= 30:
                             break
             except Exception:
@@ -352,27 +352,29 @@ def search_mmf_covers(q: str = Query(..., min_length=2), creator: str = Query(""
 class SetMmfCoverRequest(BaseModel):
     model_id: str
     image_url: str
+    target_rel_path: str | None = None
 
 
 @app.post("/api/mmf/set-cover")
 def set_mmf_cover(req: SetMmfCoverRequest) -> dict[str, Any]:
     import hashlib
     import urllib.request
+    import urllib.parse
     from PIL import Image
+    from io import BytesIO
 
     if not config.LIBRARY_DIR.is_dir():
         raise HTTPException(status_code=400, detail="Biblioteca en D: no conectada")
 
     conn = get_db()
     try:
-        row = conn.execute("SELECT id, rel_path FROM models WHERE id = ?", (req.model_id,)).fetchone()
+        row = conn.execute("SELECT id, rel_path, cover_rel_path, cover_thumb FROM models WHERE id = ?", (req.model_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="Modelo no encontrado")
         unit_dir = safe_resolve_library_path(row["rel_path"])
         if not unit_dir.is_dir():
             raise HTTPException(status_code=404, detail="Carpeta de unidad no encontrada en disco")
 
-        import urllib.parse
         parts = urllib.parse.urlsplit(req.image_url)
         safe_url = urllib.parse.urlunsplit((
             parts.scheme,
@@ -387,29 +389,53 @@ def set_mmf_cover(req: SetMmfCoverRequest) -> dict[str, Any]:
         if len(raw) < 1024:
             raise HTTPException(status_code=400, detail="Imagen descargada inválida")
 
-        cover_path = unit_dir / "cover.jpg"
-        from io import BytesIO
+        is_main_cover = True
+        if req.target_rel_path:
+            target_path = safe_resolve_library_path(req.target_rel_path)
+            if not target_path.parent.is_dir():
+                raise HTTPException(status_code=404, detail="Carpeta destino no encontrada")
+            is_main_cover = (
+                target_path.parent.resolve() == unit_dir.resolve()
+                and target_path.stem.lower() == "cover"
+            )
+            save_path = target_path
+        else:
+            save_path = unit_dir / "cover.jpg"
+
         with Image.open(BytesIO(raw)) as im:
             rgb = im.convert("RGB")
-            rgb.save(cover_path, "JPEG", quality=92)
-            # Generate cached WebP thumb
-            img_hash = hashlib.md5(cover_path.read_bytes()).hexdigest()
-            thumb_name = f"{img_hash}.webp"
-            thumb_path = config.COVERS_CACHE_DIR / thumb_name
-            rgb_thumb = rgb.copy()
-            rgb_thumb.thumbnail((420, 420), Image.Resampling.LANCZOS)
-            rgb_thumb.save(thumb_path, "WEBP", quality=84)
+            fmt = "PNG" if save_path.suffix.lower() == ".png" else "JPEG"
+            if fmt == "PNG":
+                im.convert("RGBA").save(save_path, "PNG")
+            else:
+                rgb.save(save_path, "JPEG", quality=92)
 
-        rel_cover = str(cover_path.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
-        conn.execute(
-            "UPDATE models SET cover_rel_path = ?, cover_thumb = ?, cover_hash = ?, cover_is_shared = 0 WHERE id = ?",
-            (rel_cover, thumb_name, img_hash, req.model_id),
-        )
-        conn.commit()
+            if is_main_cover:
+                img_hash = hashlib.md5(save_path.read_bytes()).hexdigest()
+                thumb_name = f"{img_hash}.webp"
+                thumb_path = config.COVERS_CACHE_DIR / thumb_name
+                rgb_thumb = rgb.copy()
+                rgb_thumb.thumbnail((420, 420), Image.Resampling.LANCZOS)
+                rgb_thumb.save(thumb_path, "WEBP", quality=84)
+                rel_cover = str(save_path.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
+                conn.execute(
+                    "UPDATE models SET cover_rel_path = ?, cover_thumb = ?, cover_hash = ?, cover_is_shared = 0 WHERE id = ?",
+                    (rel_cover, thumb_name, img_hash, req.model_id),
+                )
+                conn.commit()
+                return {
+                    "status": "ok",
+                    "is_main_cover": True,
+                    "cover_url": f"/covers-cache/{thumb_name}",
+                    "rel_path": rel_cover,
+                }
+
+        rel_saved = str(save_path.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
         return {
             "status": "ok",
-            "cover_url": f"/covers-cache/{thumb_name}",
-            "cover_rel_path": rel_cover,
+            "is_main_cover": False,
+            "image_url": f"/api/image?path={urllib.parse.quote(rel_saved)}",
+            "rel_path": rel_saved,
         }
     finally:
         conn.close()
