@@ -297,17 +297,42 @@ async function openModelModal(modelId) {
     };
   });
 
-  // Big cover default
+  // Big cover default + multi-render gallery
   const bigCover = document.getElementById('viewerBigCover');
   const emptyCover = document.getElementById('coverEmptyMsg');
-  if (m.cover_url) {
-    bigCover.src = `/api/cover-full/${encodeURIComponent(m.id)}`;
+  const galleryEl = document.getElementById('coverGallery');
+  galleryEl.innerHTML = '';
+  const renders = Array.isArray(m.renders) ? m.renders : [];
+
+  if (m.cover_url || renders.length > 0) {
+    bigCover.src = m.cover_url ? `/api/cover-full/${encodeURIComponent(m.id)}` : renders[0].url;
     bigCover.classList.remove('hidden');
     emptyCover.classList.add('hidden');
   } else {
     bigCover.removeAttribute('src');
     bigCover.classList.add('hidden');
     emptyCover.classList.remove('hidden');
+  }
+
+  if (renders.length > 1) {
+    galleryEl.classList.remove('hidden');
+    renders.forEach((r, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cover-thumb-btn${idx === 0 ? ' active' : ''}`;
+      btn.title = r.label || '';
+      btn.innerHTML = `<img src="${escHtml(r.url)}" alt="${escHtml(r.label || '')}" loading="lazy" /><span>${escHtml(r.label || `Render ${idx + 1}`)}</span>`;
+      btn.onclick = () => {
+        galleryEl.querySelectorAll('.cover-thumb-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        bigCover.src = r.url;
+        bigCover.classList.remove('hidden');
+        emptyCover.classList.add('hidden');
+      };
+      galleryEl.appendChild(btn);
+    });
+  } else {
+    galleryEl.classList.add('hidden');
   }
 
   document.getElementById('modelModal').classList.remove('hidden');

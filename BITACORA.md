@@ -38,6 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Galería de Renders Múltiples + Limpieza Bloque C1 (`Vae Victis`) y C2 (`Dungeon Classics`)
+- **Galería de renders en ficha (`webapp/`):** Añadido `/api/image` y `renders` en [server.py](file:///e:/Impresiones%203D/webapp/server.py) + tira de miniaturas en [index.html](file:///e:/Impresiones%203D/webapp/static/index.html), [styles.css](file:///e:/Impresiones%203D/webapp/static/styles.css) y [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) para ver renders individuales de subcarpetas (ej. `Bandit 1`, `Bandit 2`, `Bandit 3`) dentro de la misma ficha.
+- **Dungeon Classics (`Bloque C2`):** Aplanadas carpetas doblemente anidadas (`X/X`), eliminados `6` STLs duplicados de `Stirge` en `Twigs`, y alineado Smart View con Orynt3D (`41` fichas, `390` STLs, `0` sin portada).
+- **Vae Victis Miniatures (`Bloque C1`):** Eliminados `373` STLs duplicados MD5 (y `PREVIOUS_KITS` redundante en `Vol 09`), movido `Previous Kits - Hands Arms Props` a raíz, limpiados prefijos `VVM_*`/`_`, y alineado Smart View por unidad (`63` fichas Smart / `67` Orynt, `1.722` STLs, `0` sin portada; `blindar_biblioteca_orynt3d.py`: `592` modelos; `indexer.py`: `592` Orynt / `1.338` Smart en `19,13s`).
+
 ### [2026-11-27] — Catálogo Web Móvil Estático (`docs/`) + Publicación GitHub Pages
 - Creado exportador seguro [export_mobile.py](file:///e:/Impresiones%203D/webapp/export_mobile.py) que genera `docs/data/catalog.json` (748,2 KB) y copia `679` miniaturas WebP a `docs/covers/` (`16,81 MB` totales), **100% libre de credenciales, rutas locales, STLs o renders pesados**.
 - Creada interfaz responsiva móvil (`docs/index.html`, `docs/styles.css`, `docs/app.js`) con búsqueda instantánea, cambio de vista (*Árbol* / *Orynt3D*), filtros plegables en móvil (Estudio, Colección, Supportless/FDM/Presupported/Unsupported/.3MF/Con portada) y ficha detalle.

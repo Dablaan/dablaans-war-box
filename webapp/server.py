@@ -215,6 +215,27 @@ def get_model_detail(model_id: str) -> dict[str, Any]:
         d["variants"] = json.loads(d.pop("variants_json"))
         d["cover_url"] = f"/covers-cache/{d['cover_thumb']}" if d["cover_thumb"] else None
         d["abs_path"] = str(config.LIBRARY_DIR / d["rel_path"]) if config.LIBRARY_DIR.is_dir() else None
+        renders: list[dict[str, str]] = []
+        if config.LIBRARY_DIR.is_dir() and d["rel_path"]:
+            try:
+                unit_dir = safe_resolve_library_path(d["rel_path"])
+                if unit_dir.is_dir():
+                    from urllib.parse import quote
+                    imgs: list[tuple[int, str, Path]] = []
+                    for p in unit_dir.rglob("*"):
+                        if p.is_file() and p.suffix.lower() in config.IMAGE_EXTENSIONS:
+                            rel_from_unit = p.relative_to(unit_dir)
+                            is_cover = 0 if (len(rel_from_unit.parts) == 1 and p.stem.lower() == "cover") else (1 if len(rel_from_unit.parts) == 1 else 2)
+                            imgs.append((is_cover, str(rel_from_unit).lower(), p))
+                    imgs.sort(key=lambda x: (x[0], x[1]))
+                    for _, _, p in imgs[:30]:
+                        rel_lib = str(p.relative_to(config.LIBRARY_DIR)).replace("\\", "/")
+                        rel_unit = p.relative_to(unit_dir)
+                        lbl = rel_unit.parent.name if len(rel_unit.parts) > 1 else p.stem
+                        renders.append({"url": f"/api/image?path={quote(rel_lib)}", "label": lbl})
+            except Exception:
+                pass
+        d["renders"] = renders
         return d
     finally:
         conn.close()
@@ -249,6 +270,14 @@ def stream_3d_file(path: str = Query(...)) -> FileResponse:
     if not target.is_file() or target.suffix.lower() not in config.MODEL_3D_EXTENSIONS:
         raise HTTPException(status_code=400, detail="Solo se pueden servir archivos .stl, .3mf u .obj")
     return FileResponse(str(target), filename=target.name)
+
+
+@app.get("/api/image")
+def stream_image_file(path: str = Query(...)) -> FileResponse:
+    target = safe_resolve_library_path(path)
+    if not target.is_file() or target.suffix.lower() not in config.IMAGE_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Solo se pueden servir imágenes")
+    return FileResponse(str(target))
 
 
 class OpenFolderRequest(BaseModel):
