@@ -113,10 +113,10 @@
 - [x] **Bloque B2:** `Titan Forge Miniatures` (duplicados `Grunts`, `Bases` y 199 STLs sueltos eliminados; nombres RPG limpios)
 - [x] **Bloque B3:** `Warhammer & Mordheim` (24 fichas Smart = 24 Orynt, 9 STLs duplicados eliminados)
 - [x] **Bloque B4:** `Crippled God Foundry` (10=10, 31 dups eliminados) & `Monstrous Encounters` (18 unidades limpias, 19 dups eliminados)
-- [ ] **Bloque B5:** `Lost Kingdom Miniatures`
-- [ ] **Bloque B6:** `Tired World Studio` (*Hexengarde*)
-- [ ] **Bloque C1:** `Vae Victis Miniatures`
-- [ ] **Bloque C2:** `Dungeon Classics` (*Phandalin*)
+- [x] **Bloque B5:** `Lost Kingdom Miniatures` (143 unidades en Árbol Inteligente, `Supported`+`Unsupported` unificados)
+- [x] **Bloque B6:** `Tired World Studio` (*Hexengarde*, 58 edificios = 58 en Orynt3D, 0 sin portada)
+- [x] **Bloque C1:** `Vae Victis Miniatures` (373 STLs y 108 imágenes dup. eliminados; *pendiente completar portadas al final*)
+- [x] **Bloque C2:** `Dungeon Classics` (*Phandalin*, 41 unidades = 41 Orynt3D, `Bandits` normalizado y galería multi-render)
 - [ ] **Bloque C3:** `Highlands Miniatures` (122 sin portada → candidato nº 1 a `mmf_fetcher`)
 - [ ] **Bloque C4:** `Arbiter Miniatures` (KS01–KS07 + renders individuales)
 - [ ] **Bloque C5:** `One Page Rules`
