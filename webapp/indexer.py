@@ -35,7 +35,7 @@ VARIANT_DIR_NAMES = {
     "branches", "tree", "whole",
 }
 VARIANT_DIR_REGEX = re.compile(
-    r"^(kit\s*[0-9ivx]+|pose\s*[0-9]+|v[0-9]+|part\s*[0-9]+|set\s*[0-9]+|.*\((no saddle|no helmet)\).*|.*saddleless.*|standalone beast.*|alternate version.*|mounted warchief girroz)$",
+    r"^(kit\s*[0-9ivx]+\b.*|pose\s*[0-9]+\b.*|v[0-9]+\b.*|part\s*[0-9]+\b.*|set\s*[0-9]+\b.*|.*\((no saddle|no helmet)\).*|.*saddleless.*|standalone\s+(?:beast|goldhorn|nightmauler|wild\s+horse).*|(?:alternate|alternative)\s+version.*|extra\s*parts.*|empty\s+.*hands?.*|no\s+string\s+bow.*|no\s+wings\s+body.*|mounted\s+warchief\s+girroz)$",
     re.IGNORECASE,
 )
 
@@ -43,7 +43,9 @@ CREATOR_NAMES = {
     "reglamentos y manuales pdf": "Reglamentos y Manuales",
     "tired world studio": "Tired World Studio",
     "arbiter miniatures": "Arbiter Miniatures",
-    "one page rules": "One Page Rules",
+    "one page rules": "One Page Rules - Fantasy",
+    "one page rules - fantasy": "One Page Rules - Fantasy",
+    "one page rules - grimdark future": "One Page Rules - Grimdark Future",
     "titan forge miniatures": "Titan Forge Miniatures",
     "lost kingdom miniatures": "Lost Kingdom Miniatures",
     "highlands miniatures": "Highlands Miniatures",
@@ -77,6 +79,12 @@ def clean_display_name(raw_name: str) -> str:
     name = re.sub(r"^(Dragon\s+Trapper'?s?\s+Lodge\s*[-_]\s*)", "", name, flags=re.I)
     name = re.sub(r"^(VVM\s+[A-Z]+\s+\d{2}\s+)", "", name, flags=re.I)
     name = re.sub(r"^(Avatars\s+of\s+War\s+)", "", name, flags=re.I)
+    name = re.sub(r"^Artisan\s+Guild\s*(?:-\s*\d{4,6}\s*-\s*[^-]+-\s*|-\s*)", "", name, flags=re.I)
+    name = re.sub(r"^(MU|DMW|AoFQ|OPR)\s*-\s*", "", name, flags=re.I)
+    name = re.sub(r"\s+By\s+(Highlands\s+Miniatures|AiR)\s*$", "", name, flags=re.I)
+    name = re.sub(r"\s*DuncanShadow\s*$", "", name, flags=re.I)
+    name = re.sub(r"\s*\(\d{2}\.\d{2}\.\d{2}\)\s*$", "", name)
+    name = re.sub(r"\s*[-_]\s*(Supported|Unsupported|Presupported)\s*$", "", name, flags=re.I)
     for pref in (
         "OnePageRules - ", "One Page Rules - ", "OPR - ",
         "Lost Kingdom - ", "Titan Forge - ", "Highlands Miniatures - ",
@@ -149,16 +157,19 @@ def find_best_cover(folder: Path) -> Path | None:
         if cand.is_file():
             return cand
 
-    # Check direct images or 1-level render folders
+    # Check direct images or 1-level render folders, skipping promo/patreon/logo junk
+    BAD_IMG_WORDS = ("patreon", "join", "discord", "subscribe", "planetstl", "t.me_", "logo", "banner", "terms", "license")
     candidates: list[Path] = []
     try:
         for entry in sorted(folder.iterdir()):
             if entry.is_file() and entry.suffix.lower() in config.IMAGE_EXTENSIONS and not entry.name.startswith("."):
-                candidates.append(entry)
+                if not any(w in entry.name.lower() for w in BAD_IMG_WORDS):
+                    candidates.append(entry)
             elif entry.is_dir() and entry.name.lower() in ("0render", "render", "renders", "images", "square"):
                 for sub in sorted(entry.iterdir()):
                     if sub.is_file() and sub.suffix.lower() in config.IMAGE_EXTENSIONS and not sub.name.startswith("."):
-                        candidates.append(sub)
+                        if not any(w in sub.name.lower() for w in BAD_IMG_WORDS):
+                            candidates.append(sub)
     except PermissionError:
         pass
 
@@ -481,7 +492,7 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
             elif len(rel_parts) == 2:
                 units.append(folder)
                 return
-        if studio_key == "one page rules" and len(rel_parts) == 3:
+        if studio_key in ("one page rules", "one page rules - fantasy", "one page rules - grimdark future") and len(rel_parts) == 3:
             units.append(folder)
             return
         if len(rel_parts) == 3 and rel_parts[2].lower() in {"bases", "escenografia"}:
@@ -502,10 +513,11 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
             if has_3d_direct.get(folder, False) and len(non_variant_children) == 1 and non_variant_children[0].name.lower() == folder.name.lower():
                 units.append(folder)
                 return
+            STANDALONE_VARIANT_CARDS = {"bases", "escenografia", "scenery", "terrain", "bases and terrain", "busts", "weapon racks"}
             for sd in subdirs:
                 if is_variant_dir(sd.name):
-                    # Variant folder next to actual units (e.g., Bases/ inside a campaign) -> keep as its own card
-                    units.append(sd)
+                    if sd.name.lower().replace("_", " ").strip() in STANDALONE_VARIANT_CARDS:
+                        units.append(sd)
                 else:
                     walk_smart(sd, depth + 1)
         else:
@@ -552,7 +564,7 @@ def index_smart_view(
         tags: list[str] = []
 
         if orynt_match:
-            if orynt_match.get("creator"):
+            if creator == "Otros Creadores" and orynt_match.get("creator"):
                 creator = orynt_match["creator"]
             col_id = orynt_match.get("collection_id", "")
             col_name = orynt_match.get("collection_name", "")

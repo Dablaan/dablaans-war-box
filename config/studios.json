@@ -54,12 +54,18 @@
       "aliases": ["monstrous encounters"]
     },
     {
-      "folder": "One Page Rules",
+      "folder": "One Page Rules - Fantasy",
       "aliases": [
-        "one page rules", "onepagerules", "opr", "mummified undead", "mu -",
-        "duchies of vinci", "saurian starhost", "saurians", "ratmen", "dwarf guilds",
-        "aofq", "age of fantasy", "beastmen", "lust daemons", "plague daemons",
-        "war daemons", "dmw -", "dwarves -", "wood elves"
+        "one page rules - fantasy", "mummified undead", "mu -",
+        "duchies of vinci", "saurians", "ratmen", "aofq", "age of fantasy",
+        "beastmen", "lust daemons", "plague daemons", "war daemons",
+        "dmw -", "dwarves -", "wood elves", "one page rules", "onepagerules", "opr"
+      ]
+    },
+    {
+      "folder": "One Page Rules - Grimdark Future",
+      "aliases": [
+        "one page rules - grimdark future", "grimdark future", "saurian starhost", "dwarf guilds"
       ]
     },
     {
