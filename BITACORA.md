@@ -38,6 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — `Lost Kingdom Miniatures`: Bases/Escenografía Agrupadas + Portadas desde Web Oficial
+- Agrupados todos los sets de peanas en `Lost Kingdom Miniatures/Bases` (`3` bloques) y toda la escenografía en `Lost Kingdom Miniatures/Escenografia` (`25` elementos), representados como **1 ficha cada uno** en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).
+- Descargadas **`45` portadas oficiales** desde `lostkingdomminiatures.com` para las unidades con portada repetida o vacía (`Undying Dynasties Vol 1`, `December Release Magmhorin`, `Mercia`, `Cuetzpal`, `Assur`, `Tlaloc`, etc.).
+- Reindexado completo (`649` Orynt / `722` Smart en `9,67s`) y actualizado el catálogo móvil en `docs/`.
+
 ### [2026-11-29] — Limpieza Global de Nombres y Envoltorios + Catálogo Móvil Actualizado
 - Ejecutado repaso global en disco (`global_polish.py`) e [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py): renombradas **`139` carpetas**, aplanados **`15` envoltorios redundantes**, eliminados prefijos de estudio/fechas (`Arbiter - YYYY-MM:`, `Highlands Miniatures -`, `Dragon Trapper's Lodge -`, `Avatars of War`, `UNSUPPORTED`, `10_Warhammer_y_Mordheim`) y normalizadas mayúsculas (`Dwarf Artillery Set`, etc.).
 - Reindexado completo (`628` Orynt / `753` Smart en `8,68s`) y actualizado el catálogo móvil en `docs/` (`753` fichas, `643` portadas WebP, `15,88 MB`).
