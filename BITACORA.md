@@ -38,6 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Inicio Paso 2: `.env`, `config/studios.json` y Motor de Ingesta (`ingest.py`)
+- Creado `.env` seguro (protegido en `.gitignore`) y [config/studios.json](file:///e:/Impresiones%203D/config/studios.json) con las reglas de estudios, basura/promos y variantes del **Estándar Dablaan**.
+- Creado [ingest.py](file:///e:/Impresiones%203D/webapp/ingest.py) (con `--dry-run`, detección de multi-parte incompletos, staging seguro en `D:\_staging_ingest\`, deduplicación MD5 y registro en SQLite `ingest_jobs`), manteniendo intactos los 2 agentes legacy hasta verificación completa.
+- Auditada `descargas/` con `--dry-run`: **`132` paquetes** (`170` archivos, `167,71 GB`) → **`130` listos (`READY`)** y **`2` incompletos** detectados antes de extraer (`Oni Clan` falta `part1`, `Quest for Goldvein` falta `.zip`).
+
 ### [2026-11-29] — Estandarización Final por Colección (`Bases`/`Escenografía` + `STL_` + Orynt3D)
 - Reagrupadas **Bases y Escenografía por colección** (no por estudio) en `Lost Kingdom Miniatures` (`Cuetzpal Empire`, `Undying Dynasties`, `Kingdom of Mercia`, `Magmhorin Realm`) y `One Page Rules` (`Saurians Fantasy/Escenografia`), con regla fija en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).
 - Eliminados **`4.971` prefijos `STL_`** en nombres de archivo en toda `D:\Biblioteca_3D` (verificado `STL_prefix=0`, `empty=0`, `bad_dirs=0` en los 18 estudios).

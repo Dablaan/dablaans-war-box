@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "standard_name": "Estandar Dablaan",
+  "paths": {
+    "library_dir": "D:\\Biblioteca_3D",
+    "staging_dir": "D:\\_staging_ingest",
+    "downloads_dir": "e:\\Impresiones 3D\\descargas",
+    "nas_backup_dir": "Z:\\Backup_Impresiones_3D",
+    "seven_zip": "C:\\Users\\David\\tools\\7zip_full\\7z.exe"
+  },
+  "studios": [
+    {
+      "folder": "Arbiter Miniatures",
+      "aliases": ["arbiter", "arbiter miniatures", "am 2024", "am 2025", "am 2026"]
+    },
+    {
+      "folder": "Artisan Guild",
+      "aliases": ["artisan guild", "artisanguild", "ag_"]
+    },
+    {
+      "folder": "Avatars of War",
+      "aliases": ["avatars of war", "aow"]
+    },
+    {
+      "folder": "Crippled God Foundry",
+      "aliases": ["crippled god", "cgf"]
+    },
+    {
+      "folder": "Dragon Trappers Lodge",
+      "aliases": ["dragon trappers", "dragon trapper"]
+    },
+    {
+      "folder": "Duncan Shadow",
+      "aliases": ["duncan shadow", "duncan_shadow"]
+    },
+    {
+      "folder": "Dungeon Classics Phandalin",
+      "aliases": ["dungeon classics", "phandalin"]
+    },
+    {
+      "folder": "Fleshcraft Studio",
+      "aliases": ["fleshcraft"]
+    },
+    {
+      "folder": "Highlands Miniatures",
+      "aliases": ["highlands miniatures", "highlands", "hi 2211", "hi 22"]
+    },
+    {
+      "folder": "Lost Kingdom Miniatures",
+      "aliases": ["lost kingdom", "lk -", "lk_", "cuetzpal", "magmhorin", "mercia", "undying dynasties"]
+    },
+    {
+      "folder": "Monstrous Encounters",
+      "aliases": ["monstrous encounters"]
+    },
+    {
+      "folder": "One Page Rules",
+      "aliases": [
+        "one page rules", "onepagerules", "opr", "mummified undead", "mu -",
+        "duchies of vinci", "saurian starhost", "saurians", "ratmen", "dwarf guilds",
+        "aofq", "age of fantasy", "beastmen", "lust daemons", "plague daemons",
+        "war daemons", "dmw -", "dwarves -", "wood elves"
+      ]
+    },
+    {
+      "folder": "Tired World Studio",
+      "aliases": ["tired world", "hexengarde"]
+    },
+    {
+      "folder": "Titan Forge Miniatures",
+      "aliases": ["titan forge", "titanforge", "titan_forge"]
+    },
+    {
+      "folder": "Turnip28",
+      "aliases": ["turnip28", "turnip 28"]
+    },
+    {
+      "folder": "Vae Victis Miniatures",
+      "aliases": ["vae victis", "vvm_"]
+    },
+    {
+      "folder": "Warhammer y Mordheim",
+      "aliases": ["warhammer", "mordheim", "underworlds"]
+    }
+  ],
+  "junk_extensions": [".url", ".html", ".htm", ".lnk"],
+  "junk_keywords": ["promo", "patreon", "discord", "planetstl", "t.me_", "welcome_pack", "advertisement", "subscribe"],
+  "slicer_junk_extensions": [".lys", ".chitubox", ".ctb", ".pwmo", ".photon", ".goo"],
+  "variant_dirs": [
+    "stl", "supported", "unsupported", "presupported", "pre-supported",
+    "fdm", "supportless", "renders", "bases", "escenografia",
+    "kit i", "kit ii", "original size", "rescaled 0,7", "rescaled"
+  ]
+}
