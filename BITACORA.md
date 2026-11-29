@@ -42,6 +42,7 @@
 - Creado `.env` seguro (protegido en `.gitignore`) y [config/studios.json](file:///e:/Impresiones%203D/config/studios.json) con las reglas de estudios, basura/promos y variantes del **Estándar Dablaan**.
 - Creado [ingest.py](file:///e:/Impresiones%203D/webapp/ingest.py) (con `--dry-run`, detección de multi-parte incompletos, staging seguro en `D:\_staging_ingest\`, deduplicación MD5 y registro en SQLite `ingest_jobs`), manteniendo intactos los 2 agentes legacy hasta verificación completa.
 - Auditada `descargas/` con `--dry-run`: **`132` paquetes** (`170` archivos, `167,71 GB`) → **`130` listos (`READY`)** y **`2` incompletos** detectados antes de extraer (`Oni Clan` falta `part1`, `Quest for Goldvein` falta `.zip`).
+- **Piloto real (`Arbiter Miniatures`):** Procesado `Arbiter_Miniatures_202609_Orks!_Part_1_Heavy_Melee_Supportless.zip` → `Arbiter Miniatures/Monthly_Releases/2026_09_Orks_Part_1_Heavy_Melee` (`3` STLs únicos, `Supportless`, portada oficial MMF, actualizado en Orynt3D `624` modelos y `library.db` `707` Smart). Mejorado `ingest.py` para evitar subcarpetas `X/X` al descomprimir zips internos.
 
 ### [2026-11-29] — Estandarización Final por Colección (`Bases`/`Escenografía` + `STL_` + Orynt3D)
 - Reagrupadas **Bases y Escenografía por colección** (no por estudio) en `Lost Kingdom Miniatures` (`Cuetzpal Empire`, `Undying Dynasties`, `Kingdom of Mercia`, `Magmhorin Realm`) y `One Page Rules` (`Saurians Fantasy/Escenografia`), con regla fija en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).

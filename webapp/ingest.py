@@ -168,7 +168,7 @@ def extract_recursive(entry_archive: Path, out_dir: Path, p7z: Path) -> None:
         if not nested:
             break
         for arc in nested:
-            sub_out = arc.parent / arc.stem
+            sub_out = arc.parent if arc.stem.lower() == arc.parent.name.lower() else (arc.parent / arc.stem)
             sub_out.mkdir(parents=True, exist_ok=True)
             subprocess.run([str(p7z), "x", "-y", f"-o{sub_out}", str(arc)], check=False, stdout=subprocess.DEVNULL)
             arc.unlink(missing_ok=True)
