@@ -556,6 +556,13 @@ def index_smart_view(
         if not col_name and len(parts) >= 2:
             col_name = clean_display_name(parts[1])
 
+        col_norm = {
+            "saurians (fantasy)": "Saurians Fantasy",
+            "saurian starhost (scifi)": "Saurian StarHost SciFi",
+        }
+        if col_name:
+            col_name = col_norm.get(col_name.lower().strip(), col_name)
+
         # Clean unit title; avoid inheriting old Orynt3D truncated names (e.g. 'Filiers', 'Studi', 'Venemo')
         display_name = clean_display_name(folder.name)
         if orynt_match and orynt_match["rel_path"].lower() == rel_path.lower():
