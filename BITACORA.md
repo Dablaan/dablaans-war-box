@@ -38,6 +38,10 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Limpieza y Desempaquetado Bloque C5 (`One Page Rules`)
+- Desempaquetados por unidad `Saurians_Fantasy/Army_Bundle_2`, `Mummified_Undead/Army_Bundle_2021_10` y `Dwarf_Guilds/dwarf_guild` en `D:\Biblioteca_3D\One Page Rules`.
+- Eliminados **`1.236` STLs duplicados MD5**, limpiados **`141` nombres de carpeta** (`- PlanetSTL`, `@tridrob`, `(PS)`, fechas) y alineado Smart View (`blindar_biblioteca_orynt3d.py`: `636` modelos; `indexer.py`: `636` Orynt / `761` Smart en `10,15s`).
+
 ### [2026-11-29] — Alineación Bloque C3 (`Highlands Miniatures`) y C4 (`Arbiter Miniatures`)
 - Añadidas reglas en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py) para alinear **Árbol Inteligente** con el orden de **Orynt3D** en `Highlands Miniatures` (`54` fichas, `0` sin portada) y `Arbiter Miniatures` (`0` sin portada). Reindexado completo: `592` Orynt / `911` Smart en `15,17s`.
 
@@ -122,7 +126,7 @@
 - [x] **Bloque C2:** `Dungeon Classics` (*Phandalin*, 41 unidades = 41 Orynt3D, `Bandits` normalizado y galería multi-render)
 - [x] **Bloque C3:** `Highlands Miniatures` (54 fichas Smart = 54 Orynt, 0 sin portada)
 - [x] **Bloque C4:** `Arbiter Miniatures` (alineado con Orynt3D, 0 sin portada)
-- [ ] **Bloque C5:** `One Page Rules`
+- [x] **Bloque C5:** `One Page Rules` (desempaquetados `Saurians Army_Bundle_2`, `Mummified_Undead Army_Bundle_2021_10` y `Dwarf_Guilds`, eliminados `1.236` STLs dup., limpiados `141` nombres)
 
 ---
 
