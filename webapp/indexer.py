@@ -73,9 +73,14 @@ def is_variant_dir(name: str) -> bool:
 
 def clean_display_name(raw_name: str) -> str:
     name = raw_name.replace("_", " ").strip()
+    name = re.sub(r"^(Arbiter\s*-\s*\d{4}-\d{2}\s*:\s*)", "", name, flags=re.I)
+    name = re.sub(r"^(Dragon\s+Trapper'?s?\s+Lodge\s*[-_]\s*)", "", name, flags=re.I)
+    name = re.sub(r"^(VVM\s+[A-Z]+\s+\d{2}\s+)", "", name, flags=re.I)
+    name = re.sub(r"^(Avatars\s+of\s+War\s+)", "", name, flags=re.I)
     for pref in (
         "OnePageRules - ", "One Page Rules - ", "OPR - ",
         "Lost Kingdom - ", "Titan Forge - ", "Highlands Miniatures - ",
+        "Highlands Miniatures ", "UNSUPPORTED ", "PRESUPPORTED ",
     ):
         if name.lower().startswith(pref.lower()):
             name = name[len(pref):]
@@ -86,6 +91,8 @@ def clean_display_name(raw_name: str) -> str:
         flags=re.IGNORECASE,
     )
     name = re.sub(r"\s{2,}", " ", name).strip(" -_")
+    if name.isupper() and len(name) > 4:
+        name = name.title()
     return name or raw_name
 
 
@@ -563,12 +570,12 @@ def index_smart_view(
         if col_name:
             col_name = col_norm.get(col_name.lower().strip(), col_name)
 
-        # Clean unit title; avoid inheriting old Orynt3D truncated names (e.g. 'Filiers', 'Studi', 'Venemo')
+        # Clean unit title; avoid inheriting studio-prefixed or truncated Orynt3D names
         display_name = clean_display_name(folder.name)
         if orynt_match and orynt_match["rel_path"].lower() == rel_path.lower():
-            orynt_name = orynt_match["name"]
-            if orynt_name and len(orynt_name) >= len(display_name) - 1:
-                display_name = orynt_name
+            orynt_clean = clean_display_name(orynt_match["name"] or "")
+            if orynt_clean and len(orynt_clean) > len(display_name) and not any(x in (orynt_match["name"] or "").lower() for x in ["arbiter -", "highlands", "dragon trapper", "vvm ", "avatars of war"]):
+                display_name = orynt_clean
 
         variants, stl_count, total_files, total_mb, has_3mf = collect_folder_files(folder)
         if stl_count == 0:

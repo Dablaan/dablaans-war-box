@@ -38,6 +38,10 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Limpieza Global de Nombres y Envoltorios + Catálogo Móvil Actualizado
+- Ejecutado repaso global en disco (`global_polish.py`) e [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py): renombradas **`139` carpetas**, aplanados **`15` envoltorios redundantes**, eliminados prefijos de estudio/fechas (`Arbiter - YYYY-MM:`, `Highlands Miniatures -`, `Dragon Trapper's Lodge -`, `Avatars of War`, `UNSUPPORTED`, `10_Warhammer_y_Mordheim`) y normalizadas mayúsculas (`Dwarf Artillery Set`, etc.).
+- Reindexado completo (`628` Orynt / `753` Smart en `8,68s`) y actualizado el catálogo móvil en `docs/` (`753` fichas, `643` portadas WebP, `15,88 MB`).
+
 ### [2026-11-29] — Pulido Ultra-Definido de `One Page Rules`
 - Aplanadas las `57` carpetas envoltorio redundantes (`Unit/Unit/...`), fusionadas `8` unidades partidas/duplicadas (`Mummified_Undead`, `Saurians_Fantasy`), acortados **`132` nombres** de unidad sin prefijos de ejército/estudio y promovidas todas las portadas a raíz (`cover.*`).
 - Resultado en `One Page Rules`: **`155` fichas Smart = `155` Orynt (`7.893` STLs, `0` sin portada)**. Reindexado global: `628` Orynt / `753` Smart en `8,57s`.
