@@ -484,10 +484,9 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
         if studio_key == "one page rules" and len(rel_parts) == 3:
             units.append(folder)
             return
-        if studio_key == "lost kingdom miniatures":
-            if len(rel_parts) == 2 and rel_parts[1].lower() in {"bases", "escenografia"}:
-                units.append(folder)
-                return
+        if len(rel_parts) == 3 and rel_parts[2].lower() in {"bases", "escenografia"}:
+            units.append(folder)
+            return
         if studio_key == "monstrous encounters":
             if len(rel_parts) == 2 and rel_parts[1].lower() == "orc warriors":
                 units.append(folder)

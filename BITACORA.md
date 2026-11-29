@@ -38,6 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Estandarización Final por Colección (`Bases`/`Escenografía` + `STL_` + Orynt3D)
+- Reagrupadas **Bases y Escenografía por colección** (no por estudio) en `Lost Kingdom Miniatures` (`Cuetzpal Empire`, `Undying Dynasties`, `Kingdom of Mercia`, `Magmhorin Realm`) y `One Page Rules` (`Saurians Fantasy/Escenografia`), con regla fija en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).
+- Eliminados **`4.971` prefijos `STL_`** en nombres de archivo en toda `D:\Biblioteca_3D` (verificado `STL_prefix=0`, `empty=0`, `bad_dirs=0` en los 18 estudios).
+- Actualizado Orynt3D (`623` modelos, `617` metadatos preservados), reindexado (`623` Orynt / `706` Smart) y actualizado catálogo móvil (`715` / `706` fichas en `docs/`).
+
 ### [2026-11-29] — `Lost Kingdom Miniatures`: Bases/Escenografía Agrupadas + Portadas desde Web Oficial
 - Agrupados todos los sets de peanas en `Lost Kingdom Miniatures/Bases` (`5` bloques, `1` ficha con portada) y toda la escenografía en `Lost Kingdom Miniatures/Escenografia` (`25` elementos, `1` ficha con portada) en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).
 - Unificada `Chameleon Heroine V2` (`4 → 1` ficha con `Supported`/`Unsupported` y portada oficial de `lostkingdomminiatures.com`) y optimizado el visor 3D en [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) (`setPixelRatio(<=1.25)` + `high-performance`).
