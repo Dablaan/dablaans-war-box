@@ -38,6 +38,10 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Pulido Ultra-Definido de `One Page Rules`
+- Aplanadas las `57` carpetas envoltorio redundantes (`Unit/Unit/...`), fusionadas `8` unidades partidas/duplicadas (`Mummified_Undead`, `Saurians_Fantasy`), acortados **`132` nombres** de unidad sin prefijos de ejército/estudio y promovidas todas las portadas a raíz (`cover.*`).
+- Resultado en `One Page Rules`: **`155` fichas Smart = `155` Orynt (`7.893` STLs, `0` sin portada)**. Reindexado global: `628` Orynt / `753` Smart en `8,57s`.
+
 ### [2026-11-29] — Colecciones Filtradas por Estudio + Tarjetas de Colección en Búsqueda + Sinónimos
 - Actualizado [server.py](file:///e:/Impresiones%203D/webapp/server.py), [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) y [styles.css](file:///e:/Impresiones%203D/webapp/static/styles.css):
   - El selector superior de **Colección** ahora se filtra automáticamente según el **Estudio** seleccionado en la barra lateral y agrupa por `collection_name` (corrigiendo la duplicación de `Mummified Undead` en `1` sola colección de `14` unidades).
