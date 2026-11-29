@@ -555,8 +555,8 @@ function setViewerOverlay(text) {
 function initViewerIfNeeded() {
   if (renderer) return;
   const wrap = document.getElementById('viewerCanvasWrap');
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
   renderer.setClearColor(0x0b0e13, 1);
   wrap.appendChild(renderer.domElement);
 

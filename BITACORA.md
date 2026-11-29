@@ -39,9 +39,9 @@
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
 ### [2026-11-29] — `Lost Kingdom Miniatures`: Bases/Escenografía Agrupadas + Portadas desde Web Oficial
-- Agrupados todos los sets de peanas en `Lost Kingdom Miniatures/Bases` (`3` bloques) y toda la escenografía en `Lost Kingdom Miniatures/Escenografia` (`25` elementos), representados como **1 ficha cada uno** en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).
-- Descargadas **`45` portadas oficiales** desde `lostkingdomminiatures.com` para las unidades con portada repetida o vacía (`Undying Dynasties Vol 1`, `December Release Magmhorin`, `Mercia`, `Cuetzpal`, `Assur`, `Tlaloc`, etc.).
-- Reindexado completo (`649` Orynt / `722` Smart en `9,67s`) y actualizado el catálogo móvil en `docs/`.
+- Agrupados todos los sets de peanas en `Lost Kingdom Miniatures/Bases` (`5` bloques, `1` ficha con portada) y toda la escenografía en `Lost Kingdom Miniatures/Escenografia` (`25` elementos, `1` ficha con portada) en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py).
+- Unificada `Chameleon Heroine V2` (`4 → 1` ficha con `Supported`/`Unsupported` y portada oficial de `lostkingdomminiatures.com`) y optimizado el visor 3D en [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) (`setPixelRatio(<=1.25)` + `high-performance`).
+- Actualizado Orynt3D (`blindar_biblioteca_orynt3d.py`: `651` modelos, `649` metadatos preservados) y reindexado completo (`651` Orynt / `707` Smart). Nota: las `5` unidades de `December Release Magmhorin` (`Berserkers`, `Bulthaur hero`, `Bulthaurs`, `Golems`, `Slaver`) quedan sin portada propia al no devolver coincidencia automática en la web.
 
 ### [2026-11-29] — Limpieza Global de Nombres y Envoltorios + Catálogo Móvil Actualizado
 - Ejecutado repaso global en disco (`global_polish.py`) e [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py): renombradas **`139` carpetas**, aplanados **`15` envoltorios redundantes**, eliminados prefijos de estudio/fechas (`Arbiter - YYYY-MM:`, `Highlands Miniatures -`, `Dragon Trapper's Lodge -`, `Avatars of War`, `UNSUPPORTED`, `10_Warhammer_y_Mordheim`) y normalizadas mayúsculas (`Dwarf Artillery Set`, etc.).
