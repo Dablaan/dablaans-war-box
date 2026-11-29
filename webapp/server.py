@@ -82,13 +82,13 @@ def get_meta() -> dict[str, Any]:
             ]
             collections = [
                 {
-                    "id": r["collection_id"],
+                    "id": r["collection_name"] or r["collection_id"],
                     "name": r["collection_name"] or r["collection_id"],
                     "creator": r["creator"] or "",
                     "count": r["cnt"],
                 }
                 for r in conn.execute(
-                    "SELECT collection_id, collection_name, creator, COUNT(*) as cnt FROM models WHERE view_mode=? AND collection_name != '' GROUP BY collection_id, collection_name, creator ORDER BY collection_name",
+                    "SELECT MAX(collection_id) as collection_id, collection_name, creator, COUNT(*) as cnt FROM models WHERE view_mode=? AND collection_name != '' GROUP BY collection_name, creator ORDER BY collection_name",
                     (view_mode,),
                 )
             ]
@@ -130,6 +130,22 @@ def get_meta() -> dict[str, Any]:
         conn.close()
 
 
+SEARCH_SYNONYM_GROUPS = [
+    ["saurians", "saurian", "lizardmen", "lizardman", "cuetzpal", "seraphon"],
+    ["orcs", "orc", "orruks", "greenskins"],
+    ["undead", "mummified", "tomb kings", "skeleton", "skeletons"],
+    ["dwarfs", "dwarf", "dwarves", "duardin", "magmhorin"],
+]
+
+
+def _expand_token_synonyms(token: str) -> list[str]:
+    t = token.lower().strip()
+    for grp in SEARCH_SYNONYM_GROUPS:
+        if any(t == g or (len(t) >= 4 and t in g) for g in grp):
+            return grp
+    return [token]
+
+
 @app.get("/api/models")
 def list_models(
     view: str = Query("smart", pattern="^(orynt|smart)$"),
@@ -151,9 +167,13 @@ def list_models(
 
         if q.strip():
             for token in q.strip().split():
-                like = f"%{token}%"
-                where.append("(name LIKE ? OR creator LIKE ? OR collection_name LIKE ? OR faction LIKE ? OR tags_json LIKE ? OR rel_path LIKE ?)")
-                params.extend([like, like, like, like, like, like])
+                syns = _expand_token_synonyms(token)
+                or_clauses = []
+                for s in syns:
+                    like = f"%{s}%"
+                    or_clauses.append("(name LIKE ? OR creator LIKE ? OR collection_name LIKE ? OR faction LIKE ? OR tags_json LIKE ? OR rel_path LIKE ?)")
+                    params.extend([like, like, like, like, like, like])
+                where.append("(" + " OR ".join(or_clauses) + ")")
         if creator:
             where.append("creator = ?")
             params.append(creator)
@@ -208,9 +228,13 @@ def list_models(
             col_where = ["view_mode = ?", "collection_name != ''"]
             col_params: list[Any] = [view]
             for token in q.strip().split():
-                like = f"%{token}%"
-                col_where.append("(collection_name LIKE ? OR creator LIKE ?)")
-                col_params.extend([like, like])
+                syns = _expand_token_synonyms(token)
+                or_clauses = []
+                for s in syns:
+                    like = f"%{s}%"
+                    or_clauses.append("(collection_name LIKE ? OR creator LIKE ?)")
+                    col_params.extend([like, like])
+                col_where.append("(" + " OR ".join(or_clauses) + ")")
             if creator:
                 col_where.append("creator = ?")
                 col_params.append(creator)
@@ -490,6 +514,10 @@ def set_mmf_cover(req: SetMmfCoverRequest) -> dict[str, Any]:
             is_main_cover = not (unit_dir / "cover.jpg").exists() and not (unit_dir / "cover.png").exists()
             if is_main_cover:
                 save_path = unit_dir / "cover.jpg"
+        elif not row["cover_rel_path"]:
+            # If the model currently has no root cover in DB, replacing always sets unit_dir/cover.jpg
+            save_path = unit_dir / "cover.jpg"
+            is_main_cover = True
         elif req.target_rel_path:
             target_path = safe_resolve_library_path(req.target_rel_path)
             if not target_path.parent.is_dir():

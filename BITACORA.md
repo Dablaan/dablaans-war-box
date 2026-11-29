@@ -38,10 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
-### [2026-11-29] — Colecciones Filtradas por Estudio + Tarjetas de Colección en Búsqueda
+### [2026-11-29] — Colecciones Filtradas por Estudio + Tarjetas de Colección en Búsqueda + Sinónimos
 - Actualizado [server.py](file:///e:/Impresiones%203D/webapp/server.py), [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) y [styles.css](file:///e:/Impresiones%203D/webapp/static/styles.css):
-  - El selector superior de **Colección** ahora se filtra automáticamente según el **Estudio** seleccionado en la barra lateral.
-  - Al buscar en el cuadro de búsqueda (ej. `saurians`), aparecen al principio tarjetas **`📦 COLECCIÓN`** (ej. `Cuetzpal Empire (Saurians)`, `Saurians Fantasy — One Page Rules`) con foto de grupo/representativa y acceso directo con 1 clic.
+  - El selector superior de **Colección** ahora se filtra automáticamente según el **Estudio** seleccionado en la barra lateral y agrupa por `collection_name` (corrigiendo la duplicación de `Mummified Undead` en `1` sola colección de `14` unidades).
+  - Al buscar en el cuadro de búsqueda (ej. `saurians`), aparecen al principio tarjetas **`📦 COLECCIÓN`** con foto de grupo/representativa y acceso directo, más sinónimos (`saurians` ↔ `lizardmen` / `cuetzpal` / `seraphon`) para incluir `Lizardmen of Falgor (Artisan Guild)`.
+  - Corregido `POST /api/mmf/set-cover` para guardar siempre en `cover.jpg` raíz cuando la unidad no tiene portada en `library.db` (promovidas también las `5` portadas pendientes de `Monstrous Encounters`, quedando con `0` sin portada).
 
 ### [2026-11-29] — Limpieza y Desempaquetado Bloque C5 (`One Page Rules`) + Renombrado `0X_`
 - Desempaquetados por unidad `Saurians_Fantasy/Army_Bundle_2`, `Mummified_Undead/Army_Bundle_2021_10` y `Dwarf_Guilds/dwarf_guild` en `D:\Biblioteca_3D\One Page Rules`.
