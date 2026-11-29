@@ -408,6 +408,16 @@ body {
   color: var(--accent);
 }
 
+.mini-badge.col {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(240, 165, 0, 0.16);
+}
+
+.collection-card {
+  border-color: rgba(240, 165, 0, 0.45);
+}
+
 .card-body {
   padding: 10px 12px 12px;
   display: flex;

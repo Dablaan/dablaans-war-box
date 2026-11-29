@@ -81,9 +81,14 @@ def get_meta() -> dict[str, Any]:
                 )
             ]
             collections = [
-                {"id": r["collection_id"], "name": r["collection_name"] or r["collection_id"], "count": r["cnt"]}
+                {
+                    "id": r["collection_id"],
+                    "name": r["collection_name"] or r["collection_id"],
+                    "creator": r["creator"] or "",
+                    "count": r["cnt"],
+                }
                 for r in conn.execute(
-                    "SELECT collection_id, collection_name, COUNT(*) as cnt FROM models WHERE view_mode=? AND collection_name != '' GROUP BY collection_id, collection_name ORDER BY collection_name",
+                    "SELECT collection_id, collection_name, creator, COUNT(*) as cnt FROM models WHERE view_mode=? AND collection_name != '' GROUP BY collection_id, collection_name, creator ORDER BY collection_name",
                     (view_mode,),
                 )
             ]
@@ -197,7 +202,60 @@ def list_models(
             d["cover_url"] = f"/covers-cache/{d['cover_thumb']}" if d["cover_thumb"] else None
             items.append(d)
 
-        return {"total": total, "items": items}
+        collection_cards = []
+        if q.strip() and offset == 0 and not collection:
+            from urllib.parse import quote
+            col_where = ["view_mode = ?", "collection_name != ''"]
+            col_params: list[Any] = [view]
+            for token in q.strip().split():
+                like = f"%{token}%"
+                col_where.append("(collection_name LIKE ? OR creator LIKE ?)")
+                col_params.extend([like, like])
+            if creator:
+                col_where.append("creator = ?")
+                col_params.append(creator)
+            col_rows = conn.execute(
+                f"""
+                SELECT collection_name, creator,
+                       COUNT(*) as cnt,
+                       COALESCE(SUM(stl_count), 0) as total_stls,
+                       MAX(CASE WHEN cover_thumb IS NOT NULL AND cover_thumb != '' THEN cover_thumb ELSE NULL END) as sample_thumb,
+                       MIN(rel_path) as sample_rel_path
+                FROM models
+                WHERE {' AND '.join(col_where)}
+                GROUP BY collection_name, creator
+                ORDER BY cnt DESC, collection_name ASC
+                LIMIT 12
+                """,
+                col_params,
+            ).fetchall()
+            for cr in col_rows:
+                cover_url = f"/covers-cache/{cr['sample_thumb']}" if cr["sample_thumb"] else None
+                # Prefer a collection-level group image if present in the parent folder on disk
+                if config.LIBRARY_DIR.is_dir() and cr["sample_rel_path"]:
+                    try:
+                        parts = Path(cr["sample_rel_path"]).parts
+                        if len(parts) >= 2:
+                            col_dir = config.LIBRARY_DIR / parts[0] / parts[1]
+                            if col_dir.is_dir():
+                                imgs = sorted(
+                                    [p for p in col_dir.iterdir() if p.is_file() and p.suffix.lower() in config.IMAGE_EXTENSIONS],
+                                    key=lambda p: (0 if p.stem.lower() in {"cover", "all", "group"} else 1, p.name.lower()),
+                                )
+                                if imgs:
+                                    rel_img = str(imgs[0].relative_to(config.LIBRARY_DIR)).replace("\\", "/")
+                                    cover_url = f"/api/image?path={quote(rel_img)}"
+                    except Exception:
+                        pass
+                collection_cards.append({
+                    "name": cr["collection_name"],
+                    "creator": cr["creator"],
+                    "count": cr["cnt"],
+                    "total_stls": cr["total_stls"],
+                    "cover_url": cover_url,
+                })
+
+        return {"total": total, "items": items, "collection_cards": collection_cards}
     finally:
         conn.close()
 

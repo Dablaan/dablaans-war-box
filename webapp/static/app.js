@@ -87,11 +87,15 @@ function renderFacets() {
   }
 
   const colSel = document.getElementById('collectionSelect');
+  const filteredCols = viewData.collections.filter((col) => !state.creator || col.creator === state.creator);
+  if (state.collection && !filteredCols.some((c) => c.name === state.collection)) {
+    state.collection = '';
+  }
   colSel.innerHTML = '<option value="">Todas las colecciones</option>';
-  for (const col of viewData.collections) {
+  for (const col of filteredCols) {
     const opt = document.createElement('option');
     opt.value = col.name;
-    opt.textContent = `${col.name} (${col.count})`;
+    opt.textContent = state.creator ? `${col.name} (${col.count})` : `${col.name} — ${col.creator} (${col.count})`;
     if (state.collection === col.name) opt.selected = true;
     colSel.appendChild(opt);
   }
@@ -135,18 +139,40 @@ async function loadModels() {
     offset: String(state.offset),
   });
   const data = await fetchJson(`/api/models?${params.toString()}`);
-  renderModelsGrid(data.items, data.total);
+  renderModelsGrid(data.items, data.total, data.collection_cards || []);
 }
 
-function renderModelsGrid(items, total) {
+function renderModelsGrid(items, total, collectionCards = []) {
   const grid = document.getElementById('modelsGrid');
-  if (!items.length) {
+  if (!items.length && !collectionCards.length) {
     grid.innerHTML = '<div class="alert-box">No hay modelos que coincidan con los filtros actuales.</div>';
     document.getElementById('paginationBar').innerHTML = '';
     return;
   }
 
-  grid.innerHTML = items.map((m) => `
+  const colHtml = collectionCards.map((col) => `
+    <article class="model-card collection-card" data-col="${esc(col.name)}" data-creator="${esc(col.creator)}">
+      <div class="card-thumb-wrap">
+        ${col.cover_url
+          ? `<img class="card-thumb" loading="lazy" src="${esc(col.cover_url)}" alt="${esc(col.name)}" />`
+          : `<div class="card-no-thumb">Colección<br><small>${esc(col.creator)}</small></div>`}
+        <div class="card-top-badges">
+          <span class="mini-badge col">📦 COLECCIÓN</span>
+          <span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-creator">${esc(col.creator)}</div>
+        <div class="card-title" title="${esc(col.name)}">${esc(col.name)}</div>
+        <div class="card-meta">
+          <span>${col.count} unidades</span>
+          <span>${col.total_stls} STLs</span>
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  const itemsHtml = items.map((m) => `
     <article class="model-card" data-id="${esc(m.id)}">
       <div class="card-thumb-wrap">
         ${m.cover_url
@@ -171,7 +197,22 @@ function renderModelsGrid(items, total) {
     </article>
   `).join('');
 
-  grid.querySelectorAll('.model-card').forEach((card) => {
+  grid.innerHTML = colHtml + itemsHtml;
+
+  grid.querySelectorAll('.collection-card').forEach((card) => {
+    card.onclick = () => {
+      state.creator = card.dataset.creator || '';
+      state.collection = card.dataset.col || '';
+      state.q = '';
+      state.offset = 0;
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.value = '';
+      renderFacets();
+      loadModels();
+    };
+  });
+
+  grid.querySelectorAll('.model-card:not(.collection-card)').forEach((card) => {
     card.onclick = () => openModelModal(card.dataset.id);
   });
 

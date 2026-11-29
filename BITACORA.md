@@ -38,6 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Colecciones Filtradas por Estudio + Tarjetas de Colección en Búsqueda
+- Actualizado [server.py](file:///e:/Impresiones%203D/webapp/server.py), [app.js](file:///e:/Impresiones%203D/webapp/static/app.js) y [styles.css](file:///e:/Impresiones%203D/webapp/static/styles.css):
+  - El selector superior de **Colección** ahora se filtra automáticamente según el **Estudio** seleccionado en la barra lateral.
+  - Al buscar en el cuadro de búsqueda (ej. `saurians`), aparecen al principio tarjetas **`📦 COLECCIÓN`** (ej. `Cuetzpal Empire (Saurians)`, `Saurians Fantasy — One Page Rules`) con foto de grupo/representativa y acceso directo con 1 clic.
+
 ### [2026-11-29] — Limpieza y Desempaquetado Bloque C5 (`One Page Rules`) + Renombrado `0X_`
 - Desempaquetados por unidad `Saurians_Fantasy/Army_Bundle_2`, `Mummified_Undead/Army_Bundle_2021_10` y `Dwarf_Guilds/dwarf_guild` en `D:\Biblioteca_3D\One Page Rules`.
 - Eliminados **`1.236` STLs duplicados MD5**, limpiados **`141` nombres de carpeta** (`- PlanetSTL`, `@tridrob`, `(PS)`, fechas) y alineado Smart View (`163` fichas Smart = `163` Orynt, `7.893` STLs únicos, `57` sin portada propia). Verificado `/api/file3d` `200 OK` en modelos de OPR.
