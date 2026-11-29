@@ -38,9 +38,14 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
-### [2026-11-29] — Limpieza y Desempaquetado Bloque C5 (`One Page Rules`)
+### [2026-11-29] — Limpieza y Desempaquetado Bloque C5 (`One Page Rules`) + Renombrado `0X_`
 - Desempaquetados por unidad `Saurians_Fantasy/Army_Bundle_2`, `Mummified_Undead/Army_Bundle_2021_10` y `Dwarf_Guilds/dwarf_guild` en `D:\Biblioteca_3D\One Page Rules`.
-- Eliminados **`1.236` STLs duplicados MD5**, limpiados **`141` nombres de carpeta** (`- PlanetSTL`, `@tridrob`, `(PS)`, fechas) y alineado Smart View (`blindar_biblioteca_orynt3d.py`: `636` modelos; `indexer.py`: `636` Orynt / `761` Smart en `10,15s`).
+- Eliminados **`1.236` STLs duplicados MD5**, limpiados **`141` nombres de carpeta** (`- PlanetSTL`, `@tridrob`, `(PS)`, fechas) y alineado Smart View (`163` fichas Smart = `163` Orynt, `7.893` STLs únicos, `57` sin portada propia). Verificado `/api/file3d` `200 OK` en modelos de OPR.
+- **Carpetas alfabéticas:** Renombradas **5 de las 6** pendientes (`Arbiter Miniatures`, `Titan Forge Miniatures`, `Artisan Guild`, `Fleshcraft Studio`, `Avatars of War`). Solo queda `01_Tired_World_Studio` bloqueada por Windows (`Acceso denegado`). Reindexado final: `636` Orynt / `761` Árbol Inteligente en `8,65s` (`636/636` metadatos preservados en Orynt3D).
+- **Siguiente paso (próxima sesión):**
+  1. Dar el visto bueno a `One Page Rules (C5)` en `http://127.0.0.1:8000` (tras `F5`).
+  2. Hacer un **repaso global final a toda la biblioteca** aplicando uniformemente todos los criterios aprendidos (incluyendo portadas faltantes en `Vae Victis`/`OPR`, renombrar `01_Tired_World_Studio` y actualizar el catálogo móvil en GitHub Pages).
+  3. Pasar al **Paso 2** (unificación de vista única + desinstalación segura de Orynt3D + motor de ingesta para las ~60 descargas).
 
 ### [2026-11-29] — Alineación Bloque C3 (`Highlands Miniatures`) y C4 (`Arbiter Miniatures`)
 - Añadidas reglas en [indexer.py](file:///e:/Impresiones%203D/webapp/indexer.py) para alinear **Árbol Inteligente** con el orden de **Orynt3D** en `Highlands Miniatures` (`54` fichas, `0` sin portada) y `Arbiter Miniatures` (`0` sin portada). Reindexado completo: `592` Orynt / `911` Smart en `15,17s`.
