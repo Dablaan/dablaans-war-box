@@ -38,6 +38,11 @@
 
 ## 3. Histórico Cronológico de Cambios (Changelog)
 
+### [2026-11-29] — Limpieza Post-Watcher + Reindexado Completo (`1.053` Orynt / `1.720` Smart)
+- Procesados **169 de 170** archivos de `descargas/` por el watcher legacy (`190,08 GB` libres en `C:`, backup temporal en `D:\Backup_Impresiones_3D_Pendiente_NAS`).
+- Ejecutada limpieza integral (*Estándar Dablaan*): reubicadas carpetas mal clasificadas (`Artisan Guild` fuera de `Dragon Trappers`, `Highlands`/`OPR` fuera de `Otros Creadores`, `Cast N Play` a `Otros Creadores`), eliminado duplicado `Arbiter Orks`, purgados `278` archivos `__MACOSX`/`._*`, quitados `3.308` prefijos `STL_`, limpiados nombres de colección (`140` carpetas), eliminados **`3.416` STLs duplicados MD5** y `148` carpetas vacías.
+- **Resultado:** Orynt3D blindado (**`1.053` modelos reales**), `Dablaan's War Box` reindexada (**`1.053` Orynt / `1.720` Smart** en `62,73s`), y catálogo móvil actualizado en `docs/`.
+
 ### [2026-11-29] — Inicio Paso 2: `.env`, `config/studios.json` y Motor de Ingesta (`ingest.py`)
 - Creado `.env` seguro (protegido en `.gitignore`) y [config/studios.json](file:///e:/Impresiones%203D/config/studios.json) con las reglas de estudios, basura/promos y variantes del **Estándar Dablaan**.
 - Creado [ingest.py](file:///e:/Impresiones%203D/webapp/ingest.py) (con `--dry-run`, detección de multi-parte incompletos, staging seguro en `D:\_staging_ingest\`, deduplicación MD5 y registro en SQLite `ingest_jobs`), manteniendo intactos los 2 agentes legacy hasta verificación completa.
