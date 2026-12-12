@@ -46,6 +46,7 @@ CREATOR_NAMES = {
     "one page rules": "One Page Rules - Fantasy",
     "one page rules - fantasy": "One Page Rules - Fantasy",
     "one page rules - grimdark future": "One Page Rules - Grimdark Future",
+    "star wars x-wing": "Star Wars X-Wing",
     "titan forge miniatures": "Titan Forge Miniatures",
     "lost kingdom miniatures": "Lost Kingdom Miniatures",
     "highlands miniatures": "Highlands Miniatures",
@@ -492,7 +493,7 @@ def discover_smart_units(library_dir: Path) -> list[Path]:
             elif len(rel_parts) == 2:
                 units.append(folder)
                 return
-        if studio_key in ("one page rules", "one page rules - fantasy", "one page rules - grimdark future") and len(rel_parts) == 3:
+        if studio_key in ("one page rules", "one page rules - fantasy", "one page rules - grimdark future", "star wars x-wing") and len(rel_parts) == 3:
             units.append(folder)
             return
         if len(rel_parts) == 3 and rel_parts[2].lower() in {"bases", "escenografia"}:
